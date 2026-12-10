@@ -14,6 +14,8 @@ export type SoundId =
   | 'yellF' | 'giggleF' | 'boo' | 'whistle' | 'ring' | 'fall' | 'horn' | 'sneeze'
   /** Eşik geçince ba-dum-tss, son saniyelerde trampet, nakavtta alkış */
   | 'rimshot' | 'drumroll' | 'applause'
+  /** Su tabancasının yüze çarpması; un çuvalının "puf"u */
+  | 'wethit' | 'poof'
 
 type Voice = (s: SoundManager, t: number, k: number) => number   // dönüş: sesin süresi (sn)
 
@@ -22,7 +24,7 @@ const BASE = import.meta.env.BASE_URL
 
 /** Kayıt dosyaları: public/sfx/<ad>-<n>.mp3 (n adet) */
 const FILES: Record<string, number> = {
-  slap: 5, punch: 7, bonk: 4, splat: 2, splash: 4, giggle: 4, cheer: 2, zap: 4, buzz: 2, fire: 2, stamp: 3, cash: 3,
+  slap: 5, punch: 7, bonk: 4, splat: 7, splash: 6, wethit: 6, giggle: 4, cheer: 2, zap: 4, buzz: 2, fire: 2, stamp: 3, cash: 3,
   whoosh: 4, yell: 9, thump: 5, thud: 4, yellf: 6, whistle: 3, ring: 1, fall: 1, horn: 1,
   bell: 1, boing: 3, sneeze: 2, rimshot: 1, drumroll: 1, applause: 1,
 }
@@ -36,7 +38,8 @@ const SAMPLES: Partial<Record<SoundId, { layers: Layer[]; boom?: number; rateJit
   thwack: { layers: [{ file: 'slap', rate: 0.78, gain: 0.95 }, { file: 'thud', gain: 0.7 }] },
   punch: { layers: [{ file: 'punch', gain: 1 }, { file: 'thump', rate: 0.8, gain: 0.5 }], boom: 0.28 },
   bonk: { layers: [{ file: 'bonk', gain: 1 }, { file: 'thud', rate: 0.85, gain: 0.5 }] },
-  splat: { layers: [{ file: 'splat', gain: 0.9 }, { file: 'thud', rate: 0.7, gain: 0.7 }, { file: 'splash', rate: 0.7, gain: 0.3, delay: 0.04 }] },
+  splat: { layers: [{ file: 'splat', gain: 1 }, { file: 'thud', rate: 0.75, gain: 0.45 }] },
+  wethit: { layers: [{ file: 'wethit', gain: 0.85 }], rateJitter: 0.1 },
   splash: { layers: [{ file: 'splash', gain: 0.8 }] },
   giggle: { layers: [{ file: 'giggle', gain: 0.9 }] },
   cheer: { layers: [{ file: 'cheer', gain: 0.7 }] },
@@ -59,9 +62,11 @@ const SAMPLES: Partial<Record<SoundId, { layers: Layer[]; boom?: number; rateJit
   sneeze: { layers: [{ file: 'sneeze', gain: 0.9 }] },
   rimshot: { layers: [{ file: 'rimshot', gain: 0.7 }], rateJitter: 0.01 },
   drumroll: { layers: [{ file: 'drumroll', gain: 0.6 }], rateJitter: 0.01 },
-  applause: { layers: [{ file: 'applause', gain: 0.55 }, { file: 'cheer', gain: 0.35, delay: 0.15 }], rateJitter: 0.04 },
+  applause: { layers: [{ file: 'applause', gain: 0.5 }], rateJitter: 0.04 },
 }
 const PREF_KEY = 'saplak_ses'
+/** Karakterin ağzından çıkan sesler: aynı anda yalnızca biri */
+const VOICE_IDS: ReadonlySet<SoundId> = new Set<SoundId>(['yell', 'yellF', 'giggle', 'giggleF', 'sneeze'])
 
 export interface SoundSettings { muted: boolean; volume: number; music: boolean }
 
@@ -73,6 +78,8 @@ export class SoundManager {
   private lastVariant = new Map<SoundId, number>()
   private lastAt = new Map<SoundId, number>()
   private voices = 0
+  /** Ses kanalı: karakterin bağırışları/kahkahaları üst üste binmesin, biri bitmeden diğeri çalmasın */
+  private voiceUntil = 0
   private listeners = new Set<() => void>()
   readonly music = new Music()
   /** Oyun müzik istiyor (ses açılınca / izin gelince başlar) */
@@ -183,8 +190,11 @@ export class SoundManager {
     if (!ctx || !this.master || this.settings.muted || ctx.state !== 'running') return
     const now = performance.now()
     if (now - (this.lastAt.get(id) ?? 0) < 60 || this.voices >= MAX_VOICES) return
+    const isVoice = VOICE_IDS.has(id)
+    if (isVoice && now < this.voiceUntil) return
     this.lastAt.set(id, now)
     const sampled = this.playSample(id, intensity)
+    if (isVoice) this.voiceUntil = now + ((sampled ?? 0.6) * 0.9) * 1000
     if (sampled !== null) {
       this.voices++
       setTimeout(() => { this.voices = Math.max(0, this.voices - 1) }, (sampled + 0.1) * 1000)
@@ -439,6 +449,8 @@ const VOICES: Record<SoundId, Voice[]> = {
   yellF: [(s, t) => { s.tone('sawtooth', 560, 820, t, 0.5, 1, { attack: 0.03, vibrato: [8, 24], dest: s.formant(t, 0.55, 900, 1500, 0.35) }); return 0.55 }],
   giggleF: [(s, t) => { for (let i = 0; i < 5; i++) { const st = t + i * 0.1; s.tone('sawtooth', 620 - i * 20, 560 - i * 20, st, 0.07, 1, { dest: s.formant(st, 0.08, 950, 1600, 0.3) }) } return 0.6 }],
   // Kalabalık yuhalaması: alçak "buuu" koro (u sesi), perdesi yavaşça düşer
+  wethit: [(s, t) => { s.noiseBurst(t, 0.25, 0.3, 'bandpass', 1800, 600, 1.2); return 0.3 }],
+  poof: [(s, t) => { s.noiseBurst(t, 0.45, 0.35, 'lowpass', 900, 200, 0.7); s.tone('sine', 140, 60, t, 0.2, 0.35); return 0.5 }],
   rimshot: [(s, t) => { s.noiseBurst(t, 0.08, 0.5, 'bandpass', 220, 180, 2); s.noiseBurst(t + 0.18, 0.08, 0.5, 'bandpass', 260, 200, 2); s.noiseBurst(t + 0.38, 0.5, 0.35, 'highpass', 6000, 7000, 0.7); return 0.9 }],
   drumroll: [(s, t) => { for (let i = 0; i < 24; i++) s.noiseBurst(t + i * 0.07, 0.05, 0.18 + i * 0.008, 'bandpass', 900, 700, 1.5); return 1.8 }],
   applause: [(s, t) => { for (let i = 0; i < 40; i++) s.noiseBurst(t + rand(0, 1.6), 0.03, 0.12, 'bandpass', rand(1200, 3000), 1500, 1.5); return 1.8 }],

@@ -659,6 +659,7 @@ export class AnimationManager {
     this.addDecal({ kind: 'wet', t: 0, life: 4.5, blobs })
     this.setExpression('shut', 0.7, 2)
     this.popText('water', at)
+    this.hooks.sound('wethit')
     this.burst(at, 18, 'drop', ['#5BC0EB', '#9ADCFF', '#E8F7FF'], [250, 700])
     this.shake(5)
     this.say('water', 0.45)
@@ -1257,7 +1258,7 @@ export class AnimationManager {
     const p = this.char.pose
     p.headSquash.set(0.86); p.headX.impulse(-side * 300)
     this.setExpression('shut', 1.1, 2)
-    this.hooks.sound('splat', 0.6); this.hooks.sound('bonk', 0.3)
+    this.hooks.sound('poof'); this.hooks.sound('bonk', 0.4)
     this.popText('flour', at)
     for (let i = 0; i < this.n(16); i++) {
       if (this.particles.length >= MAX_PARTICLES) this.particles.shift()

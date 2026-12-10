@@ -181,8 +181,9 @@ export class GameEngine {
         setTimeout(() => {
           if (!this.running) return
           this.anim.knockout()
-          setTimeout(() => { if (this.running) this.opts.sound.play('applause') }, 350)
+          // ringde seyirci tezahüratı, diğer ortamlarda alkış (ikisi birden değil)
           if (this.char.look.scene === 'ring') this.opts.sound.play('cheer')
+          else setTimeout(() => { if (this.running) this.opts.sound.play('applause') }, 350)
         }, 260)
       }
       if (r.milestone) {
