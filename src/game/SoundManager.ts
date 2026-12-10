@@ -12,6 +12,8 @@ export type SoundId =
   | 'zap' | 'buzz' | 'fire' | 'stamp' | 'cash'
   /** Kadın karakterin sesleri, yuhalama, telefon zili, yere düşme */
   | 'yellF' | 'giggleF' | 'boo' | 'whistle' | 'ring' | 'fall' | 'horn' | 'sneeze'
+  /** Eşik geçince ba-dum-tss, son saniyelerde trampet, nakavtta alkış */
+  | 'rimshot' | 'drumroll' | 'applause'
 
 type Voice = (s: SoundManager, t: number, k: number) => number   // dönüş: sesin süresi (sn)
 
@@ -20,8 +22,9 @@ const BASE = import.meta.env.BASE_URL
 
 /** Kayıt dosyaları: public/sfx/<ad>-<n>.mp3 (n adet) */
 const FILES: Record<string, number> = {
-  slap: 5, punch: 5, bonk: 4, splat: 2, splash: 4, giggle: 4, cheer: 2, zap: 4, buzz: 2, fire: 2, stamp: 3, cash: 3,
-  whoosh: 4, yell: 1, thump: 5, thud: 4, yellf: 6, whistle: 3, ring: 1, fall: 1, horn: 1,
+  slap: 5, punch: 7, bonk: 4, splat: 2, splash: 4, giggle: 4, cheer: 2, zap: 4, buzz: 2, fire: 2, stamp: 3, cash: 3,
+  whoosh: 4, yell: 9, thump: 5, thud: 4, yellf: 6, whistle: 3, ring: 1, fall: 1, horn: 1,
+  bell: 1, boing: 3, sneeze: 2, rimshot: 1, drumroll: 1, applause: 1,
 }
 interface Layer { file: string; rate?: number; gain?: number; delay?: number }
 /**
@@ -51,6 +54,12 @@ const SAMPLES: Partial<Record<SoundId, { layers: Layer[]; boom?: number; rateJit
   ring: { layers: [{ file: 'ring', gain: 0.6 }] },
   fall: { layers: [{ file: 'fall', gain: 1 }, { file: 'thud', rate: 0.7, gain: 0.6 }], boom: 0.3 },
   horn: { layers: [{ file: 'horn', gain: 0.7 }] },
+  bell: { layers: [{ file: 'bell', gain: 0.75 }], rateJitter: 0.02 },
+  boing: { layers: [{ file: 'boing', gain: 0.7 }], rateJitter: 0.12 },
+  sneeze: { layers: [{ file: 'sneeze', gain: 0.9 }] },
+  rimshot: { layers: [{ file: 'rimshot', gain: 0.7 }], rateJitter: 0.01 },
+  drumroll: { layers: [{ file: 'drumroll', gain: 0.6 }], rateJitter: 0.01 },
+  applause: { layers: [{ file: 'applause', gain: 0.55 }, { file: 'cheer', gain: 0.35, delay: 0.15 }], rateJitter: 0.04 },
 }
 const PREF_KEY = 'saplak_ses'
 
@@ -128,7 +137,7 @@ export class SoundManager {
     this.ctx = null; this.master = null; this.noise = null
   }
 
-  /** Kayıtları arka planda indir (≈500 KB). Her ses yüklendikçe kayıttan çalmaya başlar */
+  /** Kayıtları arka planda indir (≈1,2 MB). Her ses yüklendikçe kayıttan çalmaya başlar */
   private async loadSamples() {
     if (this.loading || !this.ctx) return
     this.loading = true
@@ -430,6 +439,9 @@ const VOICES: Record<SoundId, Voice[]> = {
   yellF: [(s, t) => { s.tone('sawtooth', 560, 820, t, 0.5, 1, { attack: 0.03, vibrato: [8, 24], dest: s.formant(t, 0.55, 900, 1500, 0.35) }); return 0.55 }],
   giggleF: [(s, t) => { for (let i = 0; i < 5; i++) { const st = t + i * 0.1; s.tone('sawtooth', 620 - i * 20, 560 - i * 20, st, 0.07, 1, { dest: s.formant(st, 0.08, 950, 1600, 0.3) }) } return 0.6 }],
   // Kalabalık yuhalaması: alçak "buuu" koro (u sesi), perdesi yavaşça düşer
+  rimshot: [(s, t) => { s.noiseBurst(t, 0.08, 0.5, 'bandpass', 220, 180, 2); s.noiseBurst(t + 0.18, 0.08, 0.5, 'bandpass', 260, 200, 2); s.noiseBurst(t + 0.38, 0.5, 0.35, 'highpass', 6000, 7000, 0.7); return 0.9 }],
+  drumroll: [(s, t) => { for (let i = 0; i < 24; i++) s.noiseBurst(t + i * 0.07, 0.05, 0.18 + i * 0.008, 'bandpass', 900, 700, 1.5); return 1.8 }],
+  applause: [(s, t) => { for (let i = 0; i < 40; i++) s.noiseBurst(t + rand(0, 1.6), 0.03, 0.12, 'bandpass', rand(1200, 3000), 1500, 1.5); return 1.8 }],
   boo: [(s, t) => {
     for (let v = 0; v < 9; v++) {
       const f = rand(105, 175), st = t + rand(0, 0.15)

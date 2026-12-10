@@ -47,14 +47,14 @@ const FONT_DISPLAY = '"Bungee", system-ui, sans-serif'
 const FONT_BODY = '"Nunito Variable", "Nunito", system-ui, sans-serif'
 
 const BUBBLES: Record<ToolId, readonly string[]> = {
-  slap: ['Ayyy!', 'Yanağım!', 'Bu neydi?!', 'Şaka mı bu?!', 'Diğer yanağımı da mı çevireyim?', 'Elin ağırmış!', 'Annemi arıyorum!', 'Yanağım pancar oldu!', 'Bunu sakın paylaşma!', 'Avukatımla konuşun!', 'Beş parmak saydım!', 'Ses yankı yaptı!'],
-  punch: ['Yıldızları gördüm!', 'Ufff!', 'Bu yumruk muydu?', 'Hakem!', 'Dişlerim yerinde mi?', 'Gong çalsın artık!', 'Sağ kroşe mi o?!', 'Antrenörüm nerede?', 'Dur, bağcığın çözülmüş!', 'Ring dönüyor mu?', 'Kemerimi geri ver!'],
-  slipper: ['Anne?!', 'Terlik mi uçtu?!', 'Kaçamadım!', 'Uslu duracağım!', 'Terlik güdümlü mü?!', 'Bu terliği tanıyorum!', 'Odamı toplarım, söz!', 'Plastik ama acıtıyor!', 'Kaç numara bu?!', 'Annemin tekniği bu!'],
-  sponge: ['Ayyy!', 'Kafam!', 'Yumuşakmış ama!', 'Yine mi?!', 'Kafam süngere döndü!', 'Beynim titredi!', 'Sopa da mı sünger?', 'Tamam, uyandım!', 'Bulaşık süngeri mi o?!'],
-  pie: ['Kremalı mı bu?!', 'Gözüm!', 'Diyetteyim!', 'Çilekli mi?', 'Şekeri az olmuş!', 'Pastanın kalanı nerede?', 'Doğum günüm değil ki!', 'Kalorisini kim yakacak?!', 'Burnuma krema kaçtı!', 'Tarifini alabilir miyim?'],
-  water: ['Islandım!', 'Hayır, saçım!', 'Soğuuk!', 'Yağmur mu yağıyor?', 'Fönüm bozuldu!', 'Su faturasını sen öde!', 'Duş almıştım zaten!', 'Telefonum su geçirmez mi?!', 'Gözüme kaçtı!'],
+  slap: ['Bu tokat faturalı mı?', 'Kulağım çınlıyor!', 'Yanağıma iz çıkacak!', 'Biraz yavaş, dur!', 'Ayyy!', 'Yanağım!', 'Bu neydi?!', 'Şaka mı bu?!', 'Diğer yanağımı da mı çevireyim?', 'Elin ağırmış!', 'Annemi arıyorum!', 'Yanağım pancar oldu!', 'Bunu sakın paylaşma!', 'Avukatımla konuşun!', 'Beş parmak saydım!', 'Ses yankı yaptı!'],
+  punch: ['Burnum yerinde mi?', 'Dişçi randevusu lazım!', 'Bu kadar hırs nereden?', 'Kum torbası mıyım ben?!', 'Yıldızları gördüm!', 'Ufff!', 'Bu yumruk muydu?', 'Hakem!', 'Dişlerim yerinde mi?', 'Gong çalsın artık!', 'Sağ kroşe mi o?!', 'Antrenörüm nerede?', 'Dur, bağcığın çözülmüş!', 'Ring dönüyor mu?', 'Kemerimi geri ver!'],
+  slipper: ['Terliğin tekini bul önce!', 'Bu terliği nereden buldun?!', 'Kapı arkasında mı saklıyordun?!', 'Anne?!', 'Terlik mi uçtu?!', 'Kaçamadım!', 'Uslu duracağım!', 'Terlik güdümlü mü?!', 'Bu terliği tanıyorum!', 'Odamı toplarım, söz!', 'Plastik ama acıtıyor!', 'Kaç numara bu?!', 'Annemin tekniği bu!'],
+  sponge: ['Islak mıydı o?!', 'Sünger de silah oldu ya!', 'Ayyy!', 'Kafam!', 'Yumuşakmış ama!', 'Yine mi?!', 'Kafam süngere döndü!', 'Beynim titredi!', 'Sopa da mı sünger?', 'Tamam, uyandım!', 'Bulaşık süngeri mi o?!'],
+  pie: ['Kremayı yalasam mı?', 'Yaş pasta mı kuru pasta mı?!', 'Vişneli olsaydı bari!', 'Kremalı mı bu?!', 'Gözüm!', 'Diyetteyim!', 'Çilekli mi?', 'Şekeri az olmuş!', 'Pastanın kalanı nerede?', 'Doğum günüm değil ki!', 'Kalorisini kim yakacak?!', 'Burnuma krema kaçtı!', 'Tarifini alabilir miyim?'],
+  water: ['Su bitti mi artık?', 'Havlu getirin!', 'Bu su soğuk mu sıcak mı?!', 'Islandım!', 'Hayır, saçım!', 'Soğuuk!', 'Yağmur mu yağıyor?', 'Fönüm bozuldu!', 'Su faturasını sen öde!', 'Duş almıştım zaten!', 'Telefonum su geçirmez mi?!', 'Gözüme kaçtı!'],
   dizzy: ['Neredeyim?', 'Yıldızlar...', 'Bugün günlerden ne?', 'Tavuk mu konuştu?', 'Gıdaak!', 'Tavuk bana mı vurdu?!', 'Kümese mi döndük?', 'Lastik ama iz bıraktı!', 'Yumurtası da var mı?'],
-  tickle: ['Hahaha dur!', 'Gıdıklanıyorum!', 'Yapmaa!', 'Hihihi!', 'Orası olmaz!', 'Hahaha, tamam tamam!', 'Nefes alamıyorum!', 'Kuş tüyü haksızlık!', 'Hahaha yeter!'],
+  tickle: ['Ayağıma dokunma, hahaha!', 'Tüy yasaklanmalı!', 'Hahaha dur!', 'Gıdıklanıyorum!', 'Yapmaa!', 'Hihihi!', 'Orası olmaz!', 'Hahaha, tamam tamam!', 'Nefes alamıyorum!', 'Kuş tüyü haksızlık!', 'Hahaha yeter!'],
   shock: ['Saçlarım!', 'Fişi çekin!', 'Bzzt bzzt!', 'Elektrik faturasını merak ettim!', 'Telefonum şarj oldu!', 'Wi-Fi şifresi aklıma geldi!', 'Ampul gibi yandım!', 'Sigorta attı mı?!', 'Rezistans mıyım ben?!', 'Saçlarım fön çekti!', 'Elektrik şirketine şikâyet!', '220 volt sevgi!'],
   loan: ['Benim imzam yok!', 'Ne kredisi?!', 'Faizi ne kadar?!', 'Paralarım yanıyor!', 'Kefilim kim?!', 'Taksit sayısı kaç?!', 'Ben sadece bakıyordum!', 'Faiz mi fasulye mi?!'],
   salon: ['Saçlarım!', 'Bu renk bana gitmez!', 'Punkçı mı oldum?!', 'Berberim görse ağlar!', 'Bu modeli kim istedi?!'],
@@ -76,7 +76,7 @@ const ROLE_LINES: Record<SceneId, readonly string[]> = {
   home: ['Kumanda nerede?!', 'Dizim kaçıyor!', 'Annem çay demledi, git!', 'Kanepe benim!', 'Misafir gelecek, rezil ettin!', 'Pijamamla dövülmem!', 'Uykum vardı!'],
 }
 /** Karşılık: karakter oyuncuya laf yetiştirir */
-const RETORTS = ['Bu oyunda konuşarak anlaşma yok mu?!', 'Senin sinirin şaka mı?', 'Ben de bu oyunu yükleyip intikamımı alacağım!', 'Sıra bende, bekle sen!', 'Bunu unutmayacağım!', 'Senin fotoğrafını ben de yüklerim!', 'Bunun hesabını vereceksin!', 'Rövanş istiyorum!'] as const
+const RETORTS = ['Bekle, sıra bana da gelecek!', 'Rövanşta görüşürüz!', 'Bu oyunda konuşarak anlaşma yok mu?!', 'Senin sinirin şaka mı?', 'Ben de bu oyunu yükleyip intikamımı alacağım!', 'Sıra bende, bekle sen!', 'Bunu unutmayacağım!', 'Senin fotoğrafını ben de yüklerim!', 'Bunun hesabını vereceksin!', 'Rövanş istiyorum!'] as const
 /** Kadın karaktere özel tepkiler (yalnızca hafif şakalar ona yapılabilir) */
 const FEMALE: Partial<Record<ToolId, readonly string[]>> = {
   pie: ['Makyajım bozulmadı di mi?', 'Fondötenim gitti!', 'Kirpiklerime krema kaçtı!', 'Bu pasta glütensiz mi bari?', 'Saçımı yeni yaptırmıştım!'],
@@ -91,15 +91,15 @@ const FEMALE: Partial<Record<ToolId, readonly string[]>> = {
 }
 const FEMALE_ANY = ['Makyajım bozulmadı di mi?', 'Tırnaklarımı yeni yaptırdım!', 'Saçıma dokunma!', 'Rujum dağıldı mı?', 'Kirpiklerim yerinde mi?', 'Bu kombin bir daha giyilmez!'] as const
 /** Ara sıra karakter yalvarır (her araçtan sonra) */
-const BEGGING = ['Yapma!', 'Yeter!', 'Tamam tamam!', 'Pes ediyorum!', 'Aman, dur!', 'Mola! Mola!', 'Özür dilerim!', 'Tamam, haklısın!', 'Barışalım mı?', 'Bir nefes alayım!'] as const
+const BEGGING = ['Yapma!', 'Yeter!', 'Tamam tamam!', 'Pes ediyorum!', 'Aman, dur!', 'Mola! Mola!', 'Özür dilerim!', 'Tamam, haklısın!', 'Barışalım mı?', 'Bir nefes alayım!', 'Beyaz bayrak!', 'Çay molası verelim!', 'Sulh olalım!'] as const
 const TEXTS: Record<ToolId, readonly string[]> = {
-  slap: ['ŞAAP!', 'ŞLAK!', 'TOKAT!', 'ŞAK!'],
-  punch: ['POW!', 'GÜM!', 'DAN!', 'KÜT!'],
-  slipper: ['TAK!', 'PAT!', 'ŞAPP!', 'TIK!'],
-  sponge: ['BONK!', 'POF!', 'PAT!', 'DONK!'],
-  pie: ['ŞLAP!', 'ŞAP!', 'PLOF!'],
-  water: ['FIŞŞ!', 'ŞIPP!', 'VIZZ!'],
-  dizzy: ['ZONK!', 'GAKK!', 'BIDIK!'],
+  slap: ['ŞAAP!', 'ŞLAK!', 'TOKAT!', 'ŞAK!', 'ŞAPP!', 'ŞRAK!'],
+  punch: ['POW!', 'GÜM!', 'DAN!', 'KÜT!', 'BAM!', 'DÜMM!'],
+  slipper: ['TAK!', 'PAT!', 'ŞAPP!', 'TIK!', 'LAPP!'],
+  sponge: ['BONK!', 'POF!', 'PAT!', 'DONK!', 'PUFF!'],
+  pie: ['ŞLAP!', 'ŞAP!', 'PLOF!', 'VIJJ!'],
+  water: ['FIŞŞ!', 'ŞIPP!', 'VIZZ!', 'ŞIRRR!'],
+  dizzy: ['ZONK!', 'GAKK!', 'BIDIK!', 'GIDAK!'],
   tickle: ['KIKIR!', 'HİHİ!', 'GIDI GIDI!'],
   shock: ['BZZZT!', 'ZIRRT!', 'VIZZT!'],
   loan: ['ONAYLANDI!', 'DAMGA!', 'ÇAT!'],
@@ -108,10 +108,16 @@ const TEXTS: Record<ToolId, readonly string[]> = {
   spider: ['AAAA!', 'İİİİ!', 'KAÇ!'],
   confetti: ['PATT!', 'SÜRPRİZ!', 'YAŞASIN!'],
   flour: ['PUFF!', 'POF!', 'HAPŞUU!'],
-  pillow: ['PUF!', 'FLOF!', 'POF!'],
+  pillow: ['PUF!', 'FLOF!', 'POF!', 'FUMP!'],
   fish: ['ŞAPIRT!', 'VIŞŞ!', 'ŞLAPP!'],
   goldslipper: ['ALTIN!', 'TIRIN!', 'ŞAKK!'],
 }
+/** Kombo büyüdükçe vuruş yazısının yerine (ara sıra) çıkan coşku sözleri */
+const HYPE: readonly [number, readonly string[]][] = [
+  [30, ['DURDURULAMAZ!', 'EFSANE!', 'İNSAF!', 'TARİHİ AN!']],
+  [20, ['MÜTHİŞ!', 'ŞOV ZAMANI!', 'YAĞMUR GİBİ!', 'DEVAM!']],
+  [10, ['SÜPER!', 'HARİKA!', 'SERİ!', 'ŞAHANE!']],
+]
 const TEXT_COLORS: Record<ToolId, string> = {
   slap: '#FF8FB1', punch: '#FF4B3E', slipper: '#5BC0EB', sponge: '#FFC93C', pie: '#FFB3C7', water: '#7FD3FF', dizzy: '#FFE066', tickle: '#FF9F43', shock: '#FFF06B', loan: '#7BE495', salon: '#FF8FD0', tape: '#D9D9D9', spider: '#E0D7FF', confetti: '#FF7AC8', flour: '#FFFFFF', pillow: '#F4F0FF', fish: '#7FD3FF', goldslipper: '#FFD54A',
 }
@@ -128,6 +134,8 @@ export class AnimationManager {
   private stars: { t: number; life: number } | null = null
   private later: { at: number; fn: () => void }[] = []
   private now = 0
+  /** O anki kombo (GameEngine her vuruştan önce yazar): vuruş yazısı kombo büyüdükçe büyür */
+  combo = 0
   private exprUntil = 0
   private exprPrio = 0
   private lastLine = -1
@@ -185,7 +193,12 @@ export class AnimationManager {
 
   popText(tool: ToolId, at: Vec) {
     if (this.texts.length >= 6) this.texts.shift()
-    this.texts.push({ text: pick(TEXTS[tool]), x: at.x + rand(-30, 30), y: at.y - 60, t: 0, life: 0.85, color: TEXT_COLORS[tool], rot: rand(-0.22, 0.22), size: 64 })
+    const c = this.combo
+    // kombo 10, 20, 30'u geçtikçe yazı büyür ve ara sıra coşku sözü çıkar
+    const hype = HYPE.find(([min]) => c >= min)
+    const text = hype && Math.random() < 0.3 ? pick(hype[1]) : pick(TEXTS[tool])
+    const size = Math.round(64 + Math.min(32, c * 1.1))
+    this.texts.push({ text, x: at.x + rand(-30, 30), y: at.y - 60, t: 0, life: 0.85 + Math.min(0.35, c * 0.012), color: hype?.[1].includes(text) ? '#FFC93C' : TEXT_COLORS[tool], rot: rand(-0.22, 0.22), size })
   }
 
   floater(text: string, at: Vec, color = '#FFFFFF') {
@@ -217,6 +230,7 @@ export class AnimationManager {
     if (tool !== 'tickle' && Math.random() < 0.28) {
       this.lastBeg = pickIndexAvoiding(BEGGING.length, this.lastBeg)
       this.bubble = { text: BEGGING[this.lastBeg], t: 0, life: 1.6 }
+      this.hooks.sound('yell', 0.7)
       return
     }
     const list = BUBBLES[tool]

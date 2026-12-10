@@ -53,8 +53,12 @@ function FaceThumb({ source, face }: { source: HTMLCanvasElement; face: Detected
   return <canvas ref={ref} />
 }
 
-export function PhotoUpload({ onDone, onBack }: { onDone: (a: FaceAsset) => void; onBack: () => void }) {
+const CONSENT_KEY = 'dovsunu_onay_v1'
+
+export function PhotoUpload({ onDone, onBack, onTerms }: { onDone: (a: FaceAsset) => void; onBack: () => void; onTerms: () => void }) {
   const [phase, setPhase] = useState<Phase>({ k: 'pick' })
+  const [consent, setConsent] = useState(() => { try { return localStorage.getItem(CONSENT_KEY) === '1' } catch { return false } })
+  const setConsentSaved = (v: boolean) => { setConsent(v); try { if (v) localStorage.setItem(CONSENT_KEY, '1'); else localStorage.removeItem(CONSENT_KEY) } catch { /* gizli mod */ } }
   const [error, setError] = useState('')
   const [over, setOver] = useState(false)
   const [source, setSource] = useState<HTMLCanvasElement | null>(null)
@@ -124,7 +128,7 @@ export function PhotoUpload({ onDone, onBack }: { onDone: (a: FaceAsset) => void
 
   function reset() { setPhase({ k: 'pick' }); setSource(null); setCrop(null); setError('') }
 
-  const onDrop = (e: React.DragEvent) => { e.preventDefault(); setOver(false); void handleFile(e.dataTransfer.files[0]) }
+  const onDrop = (e: React.DragEvent) => { e.preventDefault(); setOver(false); if (!consent) { setError('Önce aşağıdaki onay kutusunu işaretle.'); return } void handleFile(e.dataTransfer.files[0]) }
 
   return (
     <main className="screen">
@@ -143,9 +147,13 @@ export function PhotoUpload({ onDone, onBack }: { onDone: (a: FaceAsset) => void
               <p style={{ fontWeight: 900, fontSize: 20 }}>Fotoğrafı buraya sürükle</p>
               <p className="muted">ya da</p>
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-                <button className="btn" onClick={() => fileRef.current?.click()}>Dosya Seç</button>
-                <button className="btn cream" onClick={() => camRef.current?.click()}>Kamera / Galeri</button>
+                <button className="btn" disabled={!consent} onClick={() => fileRef.current?.click()}>Dosya Seç</button>
+                <button className="btn cream" disabled={!consent} onClick={() => camRef.current?.click()}>Kamera / Galeri</button>
               </div>
+              <label className="consent">
+                <input type="checkbox" checked={consent} onChange={e => { setConsentSaved(e.target.checked); setError('') }} />
+                <span>Bu fotoğraf <b>bana ait</b> ya da fotoğraftaki kişiden <b>izin aldım</b>. Ünlü, siyasetçi, sporcu ya da başka bir tanınmış kişinin veya 18 yaş altı birinin fotoğrafı <b>değil</b>. Sorumluluğun bana ait olduğunu bildiğim <button type="button" className="linklike" onClick={onTerms}>Kullanım Koşulları</button>’nı kabul ediyorum.</span>
+              </label>
               <p className="small-print">JPG, PNG ya da WebP · yüzü net görünen, önden çekilmiş bir fotoğraf en iyisi</p>
               <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e => { void handleFile(e.target.files?.[0]); e.target.value = '' }} />
               <input ref={camRef} type="file" accept="image/*" capture="user" hidden onChange={e => { void handleFile(e.target.files?.[0]); e.target.value = '' }} />
@@ -188,7 +196,8 @@ export function PhotoUpload({ onDone, onBack }: { onDone: (a: FaceAsset) => void
             <li>Yüz bulma da cihazında çalışır (internete gönderilmez).</li>
             <li>Kalıcı olarak saklanmaz; yeni fotoğraf seçtiğinde ya da ana menüye döndüğünde silinir.</li>
             <li>Reklam ya da başka bir amaçla kullanılmaz.</li>
-            <li>Yalnızca kullanma hakkın olan fotoğrafları yükle (kendi fotoğrafın ya da izin aldığın kişiler).</li>
+            <li>Yalnızca kendi fotoğrafını ya da izin aldığın kişilerin fotoğrafını yükle. Tanınmış kişilerin ve 18 yaş altındakilerin fotoğrafları yasaktır.</li>
+            <li>Yüklenen fotoğrafın sorumluluğu yükleyen kişiye aittir. <button type="button" className="linklike" onClick={onTerms}>Kullanım Koşulları</button></li>
           </ul>
         </aside>
       </div>

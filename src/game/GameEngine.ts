@@ -55,6 +55,8 @@ export class GameEngine {
   /** Boşta beklerken karakter ortama özgü bir laf eder */
   private idleIn = 3.5
   private finished = false
+  /** Son 3 saniyede trampet bir kez çalsın */
+  private drumrolled = false
   private prevMult = 1
   private ro: ResizeObserver
   /** Kışkırtma zamanlaması */
@@ -160,6 +162,7 @@ export class GameEngine {
     if (this.opts.mode === 'play' && this.opts.score) {
       const r = this.opts.score.hit(tool, now)
       if (!r) return false
+      this.anim.combo = r.combo
       this.anim.trigger(tool, point, zone)
       // ara sıra vuruşu küçümser: "Bu muydu?"
       if (Math.random() < 0.12) setTimeout(() => { if (this.running && !this.finished) this.taunt('weak') }, 1100)
@@ -178,12 +181,14 @@ export class GameEngine {
         setTimeout(() => {
           if (!this.running) return
           this.anim.knockout()
+          setTimeout(() => { if (this.running) this.opts.sound.play('applause') }, 350)
           if (this.char.look.scene === 'ring') this.opts.sound.play('cheer')
         }, 260)
       }
       if (r.milestone) {
         this.anim.showBanner(r.milestone)
         this.opts.sound.play('milestone')
+        setTimeout(() => { if (this.running) this.opts.sound.play('rimshot') }, 420)
         this.excite = 1
       }
       this.prevMult = r.multiplier
@@ -280,6 +285,8 @@ export class GameEngine {
     if (this.opts.mode === 'play' && score && !this.finished) {
       const before = score.getSnapshot().combo
       const ended = score.tick(performance.now())
+      const left = score.getSnapshot().timeLeft
+      if (left <= 3 && left > 0 && !this.drumrolled) { this.drumrolled = true; this.opts.sound.play('drumroll') }
       const after = score.getSnapshot().combo
       if (before >= 5 && after === 0) {           // büyük kombo zaman aşımıyla bitti → "vah vah"
         this.opts.sound.play('fail')

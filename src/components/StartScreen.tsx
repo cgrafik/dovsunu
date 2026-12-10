@@ -11,11 +11,12 @@ interface Props {
   reducedMotion: boolean
   onStart: () => void
   onHow: () => void
+  onTerms: () => void
   /** Arkadaşın meydan okuma skoru (yoksa 0) */
   target: number
 }
 
-export function StartScreen({ sound, look, reducedMotion, target, onStart, onHow }: Props) {
+export function StartScreen({ sound, look, reducedMotion, target, onStart, onHow, onTerms }: Props) {
   // Fotoğraf yokken önizleme: çizim maskot ortamları gezerek kendi kendine "oynar" (sessiz demo)
   const mascot = useMemo(() => createMascotFace(), [])
   const demoLook = useMemo(() => ({ ...look, cartoon: false, name: 'TAYFUN' }), [look])
@@ -28,9 +29,9 @@ export function StartScreen({ sound, look, reducedMotion, target, onStart, onHow
       <div className="start-grid">
         <div className="start-actions">
           <h1 className="logo">
-            <span className="l1">ŞAMARMATİK</span>
-            <span className="l2">3000</span>
-            <span className="tag">Yüzü yükle · makineyi çalıştır · şamarı bas!</span>
+            <span className="l1">DÖV</span>
+            <span className="l2">ŞUNU!</span>
+            <span className="tag">Yüzü yükle · aracını seç · döv şunu!</span>
           </h1>
           <p className="muted" style={{ maxWidth: 440, lineHeight: 1.5, margin: 0 }}>
             Yüklediğin yüz karaktere uyarlanır. Ofiste, ringde, mutfakta, sınıfta, plajda ya da evde:
@@ -41,7 +42,7 @@ export function StartScreen({ sound, look, reducedMotion, target, onStart, onHow
             <button className="btn big red" onClick={onStart}>Oyuna Başla</button>
             <button className="btn big cream" onClick={onHow}>Nasıl Oynanır?</button>
           </div>
-          <p className="small-print" style={{ maxWidth: 420, margin: 0 }}>🔒 Fotoğrafın yalnızca bu tarayıcıda işlenir; hiçbir sunucuya gönderilmez.</p>
+          <p className="small-print" style={{ maxWidth: 420, margin: 0 }}>🔒 Fotoğrafın yalnızca bu tarayıcıda işlenir; hiçbir sunucuya gönderilmez. Yalnızca kendi fotoğrafını ya da izin aldığın kişilerin fotoğrafını kullan. <button type="button" className="linklike" onClick={onTerms}>Kullanım Koşulları</button></p>
         </div>
         <div className="start-stage">
           <GameCanvas face={mascot} look={demoLook} mode="demo" sound={sound} reducedMotion={reducedMotion}

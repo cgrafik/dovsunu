@@ -38,3 +38,16 @@ Sesler kırpıldı, seviyesi eşitlendi ve mono MP3'e çevrildi.
 
 Yuhalamanın "buuu" korosu kayıt değil, Web Audio ile üretilir. Kadın kahkahası için ayrı kayıt yok: giggle-* daha ince (1,3× hızlı) çalar.
 | horn-0 | BigSoundBank #1553 "Party horn #1" (konfeti topu) | CC0 |
+
+## Aralık 2026 eklemeleri
+
+| Dosya | Kaynak | Lisans |
+|---|---|---|
+| yell-1…8 | OpenGameArt "11 Male Human Pain/Death Sounds" (Michel Baradari), https://opengameart.org/content/11-male-human-paindeath-sounds | CC-BY 3.0 (isim anılmalı: Michel Baradari) |
+| punch-5, punch-6 | BigSoundBank #2459 "Punch #4", #2463 "Punch #8" | CC0 |
+| bell-0 | BigSoundBank #1926 "Boxing bell #1" | CC0 |
+| boing-0…2 | BigSoundBank #2277, #2279, #2281 "Boing cartoon" | CC0 |
+| sneeze-0, sneeze-1 | BigSoundBank #0609 "A man sneezing", #3439 "Woman sneezing" | CC0 |
+| rimshot-0 | BigSoundBank #2410 "Battery joke #3" (ba-dum-tss) | CC0 |
+| drumroll-0 | BigSoundBank #2400 "Drum roll #1 S" | CC0 |
+| applause-0 | BigSoundBank #0812 "Applause about 25-50 people #1" | CC0 |

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CharacterSetup } from './components/CharacterSetup'
 import { GameScreen } from './components/GameScreen'
 import { HowToPlay } from './components/HowToPlay'
+import { Terms } from './components/Terms'
 import { PhotoUpload } from './components/PhotoUpload'
 import { ResultsScreen } from './components/ResultsScreen'
 import { addPoints } from './game/progress'
@@ -24,6 +25,7 @@ export default function App() {
   const reducedMotion = useReducedMotion()
   const [screen, setScreen] = useState<Screen>('start')
   const [how, setHow] = useState(false)
+  const [terms, setTerms] = useState(false)
   const [face, setFace] = useState<FaceAsset | null>(null)
   const [look, setLook] = useState<CharacterLook>(DEFAULT_LOOK)
   // kadın karakterde sert araç bir kez denendi mi (sonrası: sert araçlar gizli)
@@ -59,10 +61,10 @@ export default function App() {
     <div className="app" onClickCapture={onClickCapture}>
       {screen === 'start' && (
         <StartScreen sound={sound} look={look} reducedMotion={reducedMotion} target={target}
-          onStart={() => setScreen(face ? 'setup' : 'upload')} onHow={() => setHow(true)} />
+          onStart={() => setScreen(face ? 'setup' : 'upload')} onHow={() => setHow(true)} onTerms={() => setTerms(true)} />
       )}
       {screen === 'upload' && (
-        <PhotoUpload onBack={() => setScreen('start')} onDone={a => { setFace(a); setScreen('setup') }} />
+        <PhotoUpload onBack={() => setScreen('start')} onTerms={() => setTerms(true)} onDone={a => { setFace(a); setScreen('setup') }} />
       )}
       {screen === 'setup' && face && (
         <CharacterSetup face={shownFace!} canHeadCut={!!face.oval} look={look} sound={sound} reducedMotion={reducedMotion} onLook={setLook}
@@ -80,6 +82,7 @@ export default function App() {
           onMenu={() => { forgetPhoto(); setScreen('start') }} />
       )}
       {how && <HowToPlay onClose={() => setHow(false)} />}
+      {terms && <Terms onClose={() => setTerms(false)} />}
     </div>
   )
 }

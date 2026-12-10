@@ -48,6 +48,7 @@ const ok = (c, m) => { console.log(c ? 'OK  ' : 'HATA', m); if (!c) fails++ }
 
   // 2) fotoğraf: tek yüz
   await p.getByRole('button', { name: 'Oyuna Başla' }).click(); await sleep(500)
+  await p.locator('.consent input').check()
   await p.locator('input[type=file]').first().setInputFiles(path.join(FIX, 'portrait.jpg'))
   await p.getByRole('button', { name: 'Karakteri Oluştur' }).waitFor({ timeout: 60000 })
   ok(await p.getByText('Yüzün bulundu').count() > 0, 'tek yüz: yüz otomatik bulundu')
