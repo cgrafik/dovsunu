@@ -8,8 +8,9 @@ Sesler kırpıldı, seviyesi eşitlendi ve mono MP3'e çevrildi.
 | slap-* | BigSoundBank #0597 "Slaps" (Joseph Sardin) | CC0 |
 | punch-* | Kenney "Impact Sounds": impactPunch_heavy_000–004 | CC0 |
 | bonk-* | Kenney "Impact Sounds": impactSoft_heavy_000–002, impactPlank_medium_000 | CC0 |
-| splat-* | Kenney "Sci-fi Sounds": slime_000–001 | CC0 |
-| splash-* | BigSoundBank #0473 "Shots of water pistol", #0324 "Water gun #1" | CC0 |
+| splat-* | OpenGameArt "8 Wet Squish/Slurp Impacts" (Independent.nu Ljudbank), https://opengameart.org/content/8-wet-squish-slurp-impacts | CC0 |
+| splash-* | BigSoundBank #0473 "Shots of water pistol", #0324–#0326 "Water gun #1–#3" | CC0 |
+| wethit-* | BigSoundBank #1529–#1534 "Splash small #1–#6" (suyun yüze çarpması) | CC0 |
 | giggle-* | BigSoundBank #2092, #2093, #2095, #2097 "Delirious laughter" | CC0 |
 | cheer-* | BigSoundBank #0236, #0237 "Shouts and applauses of teens" | CC0 |
 | zap-* | BigSoundBank #0134 "Electric shock" | CC0 |
