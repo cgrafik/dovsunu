@@ -29,9 +29,9 @@ export function StartScreen({ sound, look, reducedMotion, target, onStart, onHow
       <div className="start-grid">
         <div className="start-actions">
           <h1 className="logo">
-            <span className="l1">DÖV</span>
-            <span className="l2">ŞUNU!</span>
-            <span className="tag">Yüzü yükle · aracını seç · döv şunu!</span>
+            <span className="l1">SİNİRİNİ</span>
+            <span className="l2">AT!</span>
+            <span className="tag">Yüzü yükle · aracını seç · sinirini at!</span>
           </h1>
           <p className="muted" style={{ maxWidth: 440, lineHeight: 1.5, margin: 0 }}>
             Yüklediğin yüz karaktere uyarlanır. Ofiste, ringde, mutfakta, sınıfta, plajda ya da evde:

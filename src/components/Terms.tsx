@@ -14,10 +14,10 @@ export function Terms({ onClose }: { onClose: () => void }) {
     <div className="modal-back" onClick={onClose}>
       <div className="modal terms" role="dialog" aria-modal="true" aria-labelledby="terms-title" onClick={e => e.stopPropagation()}>
         <h2 id="terms-title">Kullanım Koşulları</h2>
-        <p className="small-print" style={{ color: '#3a3f66', marginTop: 0 }}>Son güncelleme: Aralık 2026 · Döv Şunu, ACAR DEV tarafından hazırlanan bir eğlence oyunudur.</p>
+        <p className="small-print" style={{ color: '#3a3f66', marginTop: 0 }}>Son güncelleme: Aralık 2026 · Sinirini At, ACAR DEV tarafından hazırlanan bir eğlence oyunudur.</p>
 
         <h3>1. Oyunun amacı</h3>
-        <p>Döv Şunu yalnızca eğlence ve mizah amaçlı, çizgi film tarzında bir oyundur. Oyundaki hiçbir hareket gerçek hayatta şiddeti, zorbalığı ya da kimseyi küçük düşürmeyi teşvik etmez ve onaylamaz.</p>
+        <p>Sinirini At yalnızca eğlence ve mizah amaçlı, çizgi film tarzında bir oyundur. Oyundaki hiçbir hareket gerçek hayatta şiddeti, zorbalığı ya da kimseyi küçük düşürmeyi teşvik etmez ve onaylamaz.</p>
 
         <h3>2. Hangi fotoğrafları yükleyebilirsin?</h3>
         <ul>
@@ -32,7 +32,7 @@ export function Terms({ onClose }: { onClose: () => void }) {
           <li>Yüklenen fotoğrafın ve oyunda oluşturulan görüntülerin <b>tüm sorumluluğu fotoğrafı yükleyen kullanıcıya aittir.</b></li>
           <li>Kişilik hakları, kişisel verilerin korunması, telif hakkı ya da başka bir mevzuata aykırı kullanımdan doğan her türlü hukuki ve cezai sorumluluk kullanıcıya aittir.</li>
           <li>Oluşturulan görüntülerin, sonuç ekranının ya da ekran görüntülerinin başkalarıyla paylaşılmasından doğan sorumluluk paylaşan kişiye aittir.</li>
-          <li>Döv Şunu ve ACAR DEV; kullanıcıların yüklediği fotoğraflardan, bu fotoğrafların hukuka aykırı kullanımından ve kullanıcıların birbirleriyle paylaştığı içerikten sorumlu tutulamaz.</li>
+          <li>Sinirini At ve ACAR DEV; kullanıcıların yüklediği fotoğraflardan, bu fotoğrafların hukuka aykırı kullanımından ve kullanıcıların birbirleriyle paylaştığı içerikten sorumlu tutulamaz.</li>
         </ul>
 
         <h3>4. Fotoğrafın ve gizlilik</h3>

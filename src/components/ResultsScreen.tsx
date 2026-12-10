@@ -69,11 +69,11 @@ export function ResultsScreen({ image, stats, defaultName, unlocked, target, sou
   /** Arkadaşa meydan oku: telefonda paylaşma menüsü (görüntüyle), yoksa WhatsApp */
   const challenge = async () => {
     const url = `${location.origin}${import.meta.env.BASE_URL}?hedef=${stats.score}`
-    const text = `Döv Şunu'da ${stats.score.toLocaleString('tr-TR')} puan yaptım! 😈 Geçebilir misin?`
+    const text = `Sinirini At'ta ${stats.score.toLocaleString('tr-TR')} puan yaptım! 😈 Geçebilir misin?`
     try {
       if (image && navigator.canShare) {
         const blob = await (await fetch(image)).blob()
-        const file = new File([blob], `dovsunu-${stats.score}.png`, { type: 'image/png' })
+        const file = new File([blob], `sinirini-at-${stats.score}.png`, { type: 'image/png' })
         if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${url}` }); return }
       }
       if (navigator.share) { await navigator.share({ text, url }); return }
@@ -92,7 +92,7 @@ export function ResultsScreen({ image, stats, defaultName, unlocked, target, sou
   const download = () => {
     const a = document.createElement('a')
     a.href = image
-    a.download = `dovsunu-${stats.score}.png`
+    a.download = `sinirini-at-${stats.score}.png`
     a.click()
   }
 
