@@ -15,7 +15,7 @@ interface Props {
 }
 
 const TOOL_COLORS: Record<ToolId, string> = {
-  slap: '#FF9FB8', punch: '#FF7A6E', slipper: '#7FD3FF', sponge: '#FFC93C', pie: '#FFC2D4', water: '#5BC0EB', dizzy: '#FFE066', tickle: '#FFB36B', shock: '#FFF06B', loan: '#8EDB9A', spider: '#C9C2D9', confetti: '#FFB3E6', flour: '#F3EBDD', salon: '#FFC2E2', tape: '#C8C8C8', pillow: '#E8E4FF', fish: '#9FD8E8', goldslipper: '#FFD54A',
+  slap: '#FF9FB8', punch: '#FF7A6E', slipper: '#7FD3FF', bat: '#E8B36B', pie: '#FFC2D4', water: '#5BC0EB', dizzy: '#FFE066', tickle: '#FFB36B', shock: '#FFF06B', loan: '#8EDB9A', spider: '#C9C2D9', confetti: '#FFB3E6', flour: '#F3EBDD', salon: '#FFC2E2', tape: '#C8C8C8', pillow: '#E8E4FF', fish: '#9FD8E8', goldslipper: '#FFD54A',
 }
 
 /**

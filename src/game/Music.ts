@@ -1,23 +1,23 @@
-// Arka plan müziği: komik, tempolu bir polka ("um-pa um-pa"): tuba bas, kısa akorlar, zıplayan melodi, zil ve trampet.
+// Arka plan müziği: Hicaz makamında, ağır ve tok bir trap ritmi. 808 bas (kayan perde), sert el çırpma + trampet,
+// hızlı hi-hat (yer yer üçleme dolgular), kısa "pluck" melodi ve arkada koyu bir pad.
 // Kayıt değil, Web Audio ile çalınır (lisans sorunu yok, dosya indirilmez). Notalar biraz önceden zamanlanır
 // (lookahead), böylece sekme yavaşlasa da ritim kaymaz. Son saniyelerde tempo hızlanır.
 
 const N = (m: number) => 440 * Math.pow(2, (m - 69) / 12)
 const R = 0   // es (sessizlik)
 
-// 8 ölçü × 8 sekizlik. Akor: C F G C | C F G7 C
+// 4 ölçü × 16 onaltılık. Hicaz (Do): Do Re♭ Mi Fa Sol La♭ Si♭
 const MELODY: readonly number[] = [
-  67, 64, 67, 64, 72, R, 67, R,
-  69, 65, 69, 65, 72, R, 69, R,
-  71, 67, 71, 74, 77, 76, 74, 71,
-  72, R, 67, R, 72, R, R, R,
-  76, 75, 76, 79, 76, 72, 67, 64,
-  65, 69, 72, 77, 76, 74, 72, 69,
-  67, 71, 74, 79, 77, 74, 71, 67,
-  72, 67, 64, 67, 72, R, 60, R,
+  79, R, R, 80, R, R, 79, R, 77, R, 76, R, R, R, 73, R,
+  76, R, R, 77, R, R, 76, R, 73, R, 72, R, R, R, R, R,
+  79, R, R, 80, R, R, 82, R, 80, R, 79, R, 77, R, 76, R,
+  77, R, 76, R, 73, R, R, R, 72, R, R, R, R, R, 71, R,
 ]
-const BASS: readonly [number, number][] = [[48, 43], [41, 48], [43, 50], [48, 43], [48, 43], [41, 48], [43, 50], [48, 43]]
-const CHORDS: readonly (readonly number[])[] = [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67], [60, 64, 67], [60, 65, 69], [59, 62, 65, 67], [60, 64, 67]]
+// 808 kökleri (ölçü başına) ve pad akorları: Do | Re♭ | Do | Si♭m
+const ROOT: readonly number[] = [36, 37, 36, 34]
+const PAD: readonly (readonly number[])[] = [[60, 64, 67], [61, 65, 68], [60, 64, 67], [58, 61, 65]]
+// 808 vuruşları (onaltılık sırası); her ölçüde biraz farklı
+const KICKS: readonly (readonly number[])[] = [[0, 7, 10], [0, 3, 10, 14], [0, 7, 10, 11], [0, 6, 10, 13]]
 
 export class Music {
   private ctx: AudioContext | null = null
@@ -27,7 +27,7 @@ export class Music {
   private step = 0
   private nextAt = 0
   private loop = 0
-  /** Tempo çarpanı (1 = 150 vuruş/dk) */
+  /** Tempo çarpanı (1 = 140 vuruş/dk) */
   tempo = 1
 
   get playing() { return this.timer !== 0 }
@@ -38,10 +38,10 @@ export class Music {
     this.ctx = ctx
     this.out = ctx.createGain()
     this.out.gain.setValueAtTime(0.0001, ctx.currentTime)
-    this.out.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.6)
+    this.out.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 0.8)
     this.out.connect(dest)
     if (!this.noise) {
-      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate), d = buf.getChannelData(0)
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.4, ctx.sampleRate), d = buf.getChannelData(0)
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
       this.noise = buf
     }
@@ -58,67 +58,123 @@ export class Music {
     const ctx = this.ctx, out = this.out
     if (ctx && out) {
       out.gain.cancelScheduledValues(ctx.currentTime)
-      out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12)
-      setTimeout(() => out.disconnect(), 800)
+      out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15)
+      setTimeout(() => out.disconnect(), 900)
     }
     this.out = null
   }
+
+  private get sixteenth() { return 60 / (140 * this.tempo) / 4 }
 
   private schedule() {
     const ctx = this.ctx
     if (!ctx || !this.out) return
     while (this.nextAt < ctx.currentTime + 0.25) {
       this.playStep(this.step, this.nextAt)
-      this.nextAt += 60 / (150 * this.tempo) / 2   // sekizlik süre
+      this.nextAt += this.sixteenth
       this.step = (this.step + 1) % MELODY.length
       if (this.step === 0) this.loop++
     }
   }
 
   private playStep(i: number, t: number) {
-    const bar = Math.floor(i / 8), pos = i % 8, e = 60 / (150 * this.tempo) / 2
-    // tuba: vuruş 1 ve 3 (sekizlik 0, 4)
-    if (pos === 0 || pos === 4) this.note('triangle', N(BASS[bar][pos === 0 ? 0 : 1]), t, e * 1.6, 0.55, 900)
-    // "pa": vuruş 2 ve 4 (sekizlik 2, 6) kısa akor
-    if (pos === 2 || pos === 6) for (const m of CHORDS[bar]) this.note('sawtooth', N(m), t, e * 0.55, 0.07, 1800)
-    // melodi: her ikinci turda bir oktav yukarı ve ince sesli (çeşitlilik)
+    const bar = Math.floor(i / 16), pos = i % 16, s = this.sixteenth
+    // giriş: ilk turda melodi yok, yalnızca ritim ve bas; her 4. turda melodi dinlenir (tekrar bıktırmasın)
+    const melodyOn = this.loop > 0 && this.loop % 4 !== 3
+    // pad: ölçü başında uzun, koyu akor
+    if (pos === 0) for (const m of PAD[bar]) this.pad(N(m), t, s * 15)
+    // 808
+    if (KICKS[bar].includes(pos)) {
+      const next = KICKS[bar].find(p => p > pos) ?? 16
+      const glide = bar === 3 && pos === 13 ? ROOT[0] : null   // son ölçünün sonunda köke kayar
+      this.bass808(N(ROOT[bar]), glide ? N(glide) : null, t, (next - pos) * s)
+    }
+    // el çırpma + trampet: 3. vuruş (ağır yarım tempo hissi)
+    if (pos === 8) this.clap(t)
+    if (bar === 3 && pos === 15) this.clap(t, 0.5)
+    // hi-hat: sekizlikler, arada onaltılık; 2. ve 4. ölçünün sonunda üçleme dolgu
+    if ((bar === 1 || bar === 3) && pos >= 12) {
+      if (pos % 2 === 0) for (let k = 0; k < 3; k++) this.hat(t + (k * s * 2) / 3, 0.035 + k * 0.01)
+    } else if (pos % 2 === 0 || (pos % 4 === 3 && this.loop % 2 === 1)) {
+      this.hat(t, pos % 4 === 0 ? 0.05 : 0.03)
+    }
+    if (pos === 6 && bar % 2 === 0) this.hat(t, 0.035, true)
+    // melodi
     const m = MELODY[i]
-    if (m) {
-      const up = this.loop % 2 === 1
-      this.note(up ? 'triangle' : 'square', N(m + (up ? 12 : 0)), t, e * 0.8, up ? 0.22 : 0.12, 3200, true)
-    }
-    // ritim: zil her sekizlikte (hafif), trampet 2 ve 4'te
-    this.hat(t, pos % 2 ? 0.05 : 0.03)
-    if (pos === 2 || pos === 6) this.snare(t)
+    if (m && melodyOn) this.pluck(N(m + (this.loop % 2 === 0 ? 0 : -12)), t, s * 2.6)
   }
 
-  private note(type: OscillatorType, f: number, t: number, dur: number, peak: number, cutoff: number, vib = false) {
-    const ctx = this.ctx!, o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter()
-    o.type = type; o.frequency.setValueAtTime(f, t)
-    if (vib) {
-      const lfo = ctx.createOscillator(), depth = ctx.createGain()
-      lfo.frequency.value = 6; depth.gain.value = f * 0.012
-      lfo.connect(depth).connect(o.frequency); lfo.start(t); lfo.stop(t + dur + 0.05)
-    }
-    lp.type = 'lowpass'; lp.frequency.value = cutoff
+  private env(t: number, attack: number, dur: number, peak: number) {
+    const g = this.ctx!.createGain()
     g.gain.setValueAtTime(0.0001, t)
-    g.gain.exponentialRampToValueAtTime(peak, t + 0.01)
+    g.gain.exponentialRampToValueAtTime(peak, t + attack)
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-    o.connect(lp).connect(g).connect(this.out!)
-    o.start(t); o.stop(t + dur + 0.05)
+    g.connect(this.out!)
+    return g
   }
 
-  private hat(t: number, peak: number) {
-    const ctx = this.ctx!, s = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain()
-    s.buffer = this.noise; hp.type = 'highpass'; hp.frequency.value = 7000
-    g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04)
-    s.connect(hp).connect(g).connect(this.out!); s.start(t); s.stop(t + 0.06)
+  /** 808: sinüs, vuruş anında perdesi yukarıdan iner; isteğe bağlı kayma (glide) ile */
+  private bass808(f: number, glideTo: number | null, t: number, dur: number) {
+    const ctx = this.ctx!, o = ctx.createOscillator(), sh = ctx.createWaveShaper()
+    o.type = 'sine'
+    o.frequency.setValueAtTime(f * 2.2, t)
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.05)
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur * 0.9)
+    // hafif doygunluk: telefon hoparlöründe de duyulsun
+    const curve = new Float32Array(256)
+    for (let k = 0; k < 256; k++) { const x = k / 128 - 1; curve[k] = Math.tanh(x * 2.2) }
+    sh.curve = curve
+    o.connect(sh).connect(this.env(t, 0.005, Math.min(1.1, dur + 0.15), 0.85))
+    o.start(t); o.stop(t + dur + 0.25)
   }
 
-  private snare(t: number) {
-    const ctx = this.ctx!, s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain()
-    s.buffer = this.noise; bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.7
-    g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12)
-    s.connect(bp).connect(g).connect(this.out!); s.start(t); s.stop(t + 0.14)
+  private clap(t: number, peak = 0.32) {
+    const ctx = this.ctx!
+    // el çırpma: üç kısa gürültü patlaması üst üste
+    for (const d of [0, 0.011, 0.023]) {
+      const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter()
+      src.buffer = this.noise; bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 1.2
+      src.connect(bp).connect(this.env(t + d, 0.002, d === 0.023 ? 0.2 : 0.03, peak))
+      src.start(t + d, Math.random() * 0.2); src.stop(t + d + 0.25)
+    }
+    // trampet gövdesi
+    const o = ctx.createOscillator(); o.type = 'triangle'
+    o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(160, t + 0.08)
+    o.connect(this.env(t, 0.002, 0.1, peak * 0.5)); o.start(t); o.stop(t + 0.12)
+  }
+
+  private hat(t: number, peak: number, open = false) {
+    const ctx = this.ctx!, s = ctx.createBufferSource(), hp = ctx.createBiquadFilter()
+    s.buffer = this.noise; hp.type = 'highpass'; hp.frequency.value = 8000
+    s.connect(hp).connect(this.env(t, 0.001, open ? 0.22 : 0.035, peak))
+    s.start(t, Math.random() * 0.3); s.stop(t + (open ? 0.25 : 0.05))
+  }
+
+  /** Kısa, tınlayan melodi sesi (iki osilatör, hızlı sönüm) */
+  private pluck(f: number, t: number, dur: number) {
+    const ctx = this.ctx!, lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(700, t + dur)
+    lp.connect(this.env(t, 0.004, dur, 0.16))
+    for (const [type, mul, det] of [['square', 1, -6], ['triangle', 2, 4]] as const) {
+      const o = ctx.createOscillator(); o.type = type; o.frequency.value = f * mul; o.detune.value = det
+      const g = ctx.createGain(); g.gain.value = type === 'square' ? 0.5 : 0.35
+      o.connect(g).connect(lp); o.start(t); o.stop(t + dur + 0.05)
+    }
+  }
+
+  /** Arkada koyu, yavaş açılan akor */
+  private pad(f: number, t: number, dur: number) {
+    const ctx = this.ctx!, lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 0.3
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(0.035, t + dur * 0.3)
+    g.gain.linearRampToValueAtTime(0.0001, t + dur)
+    lp.connect(g).connect(this.out!)
+    for (const det of [-9, 9]) {
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det
+      o.connect(lp); o.start(t); o.stop(t + dur + 0.05)
+    }
   }
 }

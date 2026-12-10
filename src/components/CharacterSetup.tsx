@@ -4,6 +4,7 @@ import type { SoundManager } from '../game/SoundManager'
 import type { CharacterLook, FaceAsset } from '../game/types'
 import { SCENES } from '../game/scenes'
 import { GameCanvas } from './GameCanvas'
+import { RewardedUnlocks } from './RewardedUnlocks'
 import { SoundControl } from './SoundControl'
 
 interface Props {
@@ -75,6 +76,7 @@ export function CharacterSetup({ face, canHeadCut, look, sound, reducedMotion, o
               <input type="checkbox" checked={look.cartoon} onChange={e => onLook({ ...look, cartoon: e.target.checked })} />
             </label>
           </div>
+          <RewardedUnlocks sound={sound} />
           <button className="btn big red" onClick={onPlay}>Başla! 👊</button>
           <p className="small-print" style={{ margin: 0, textAlign: 'center' }}>İpucu: önizlemede karaktere dokun, deneme vuruşu yap.</p>
         </div>

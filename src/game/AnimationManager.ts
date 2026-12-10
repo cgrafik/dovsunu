@@ -46,11 +46,14 @@ interface Bubble { text: string; t: number; life: number }
 const FONT_DISPLAY = '"Bungee", system-ui, sans-serif'
 const FONT_BODY = '"Nunito Variable", "Nunito", system-ui, sans-serif'
 
+/** Ağlarken söyledikleri */
+const CRYING = ['Annemee söyleyeceğim!', 'Ağlamıyorum, gözüme bir şey kaçtı!', 'Bunu unutmayacağım!', 'Hıçk... yeter ama!', 'Çok ayıp, çok!', 'Herkes gördü mü?!', 'Mendil var mı?', 'Bir daha oynamıyorum!', 'Burnum aktı!', 'Gidip şikâyet edeceğim!']
+
 const BUBBLES: Record<ToolId, readonly string[]> = {
   slap: ['Bu tokat faturalı mı?', 'Kulağım çınlıyor!', 'Yanağıma iz çıkacak!', 'Biraz yavaş, dur!', 'Ayyy!', 'Yanağım!', 'Bu neydi?!', 'Şaka mı bu?!', 'Diğer yanağımı da mı çevireyim?', 'Elin ağırmış!', 'Annemi arıyorum!', 'Yanağım pancar oldu!', 'Bunu sakın paylaşma!', 'Avukatımla konuşun!', 'Beş parmak saydım!', 'Ses yankı yaptı!'],
   punch: ['Burnum yerinde mi?', 'Dişçi randevusu lazım!', 'Bu kadar hırs nereden?', 'Kum torbası mıyım ben?!', 'Yıldızları gördüm!', 'Ufff!', 'Bu yumruk muydu?', 'Hakem!', 'Dişlerim yerinde mi?', 'Gong çalsın artık!', 'Sağ kroşe mi o?!', 'Antrenörüm nerede?', 'Dur, bağcığın çözülmüş!', 'Ring dönüyor mu?', 'Kemerimi geri ver!'],
   slipper: ['Terliğin tekini bul önce!', 'Bu terliği nereden buldun?!', 'Kapı arkasında mı saklıyordun?!', 'Anne?!', 'Terlik mi uçtu?!', 'Kaçamadım!', 'Uslu duracağım!', 'Terlik güdümlü mü?!', 'Bu terliği tanıyorum!', 'Odamı toplarım, söz!', 'Plastik ama acıtıyor!', 'Kaç numara bu?!', 'Annemin tekniği bu!'],
-  sponge: ['Islak mıydı o?!', 'Sünger de silah oldu ya!', 'Ayyy!', 'Kafam!', 'Yumuşakmış ama!', 'Yine mi?!', 'Kafam süngere döndü!', 'Beynim titredi!', 'Sopa da mı sünger?', 'Tamam, uyandım!', 'Bulaşık süngeri mi o?!'],
+  bat: ['Top değilim ben!', 'Home run mı yaptın?!', 'Kafamda yumru çıktı!', 'Ayyy!', 'Kafam!', 'Yine mi?!', 'Beyzbol sezonu mu açıldı?', 'Tok diye ses geldi!', 'Bu sopa oyuncak mı gerçekten?!', 'Tamam, uyandım!', 'Strike bir!', 'Amerikan filmi mi bu?!'],
   pie: ['Kremayı yalasam mı?', 'Yaş pasta mı kuru pasta mı?!', 'Vişneli olsaydı bari!', 'Kremalı mı bu?!', 'Gözüm!', 'Diyetteyim!', 'Çilekli mi?', 'Şekeri az olmuş!', 'Pastanın kalanı nerede?', 'Doğum günüm değil ki!', 'Kalorisini kim yakacak?!', 'Burnuma krema kaçtı!', 'Tarifini alabilir miyim?'],
   water: ['Su bitti mi artık?', 'Havlu getirin!', 'Bu su soğuk mu sıcak mı?!', 'Islandım!', 'Hayır, saçım!', 'Soğuuk!', 'Yağmur mu yağıyor?', 'Fönüm bozuldu!', 'Su faturasını sen öde!', 'Duş almıştım zaten!', 'Telefonum su geçirmez mi?!', 'Gözüme kaçtı!'],
   dizzy: ['Neredeyim?', 'Yıldızlar...', 'Bugün günlerden ne?', 'Tavuk mu konuştu?', 'Gıdaak!', 'Tavuk bana mı vurdu?!', 'Kümese mi döndük?', 'Lastik ama iz bıraktı!', 'Yumurtası da var mı?'],
@@ -96,7 +99,7 @@ const TEXTS: Record<ToolId, readonly string[]> = {
   slap: ['ŞAAP!', 'ŞLAK!', 'TOKAT!', 'ŞAK!', 'ŞAPP!', 'ŞRAK!'],
   punch: ['POW!', 'GÜM!', 'DAN!', 'KÜT!', 'BAM!', 'DÜMM!'],
   slipper: ['TAK!', 'PAT!', 'ŞAPP!', 'TIK!', 'LAPP!'],
-  sponge: ['BONK!', 'POF!', 'PAT!', 'DONK!', 'PUFF!'],
+  bat: ['TOK!', 'BONK!', 'DONK!', 'KÜT!', 'HOME RUN!', 'TAK!'],
   pie: ['ŞLAP!', 'ŞAP!', 'PLOF!', 'VIJJ!'],
   water: ['FIŞŞ!', 'ŞIPP!', 'VIZZ!', 'ŞIRRR!'],
   dizzy: ['ZONK!', 'GAKK!', 'BIDIK!', 'GIDAK!'],
@@ -119,7 +122,7 @@ const HYPE: readonly [number, readonly string[]][] = [
   [10, ['SÜPER!', 'HARİKA!', 'SERİ!', 'ŞAHANE!']],
 ]
 const TEXT_COLORS: Record<ToolId, string> = {
-  slap: '#FF8FB1', punch: '#FF4B3E', slipper: '#5BC0EB', sponge: '#FFC93C', pie: '#FFB3C7', water: '#7FD3FF', dizzy: '#FFE066', tickle: '#FF9F43', shock: '#FFF06B', loan: '#7BE495', salon: '#FF8FD0', tape: '#D9D9D9', spider: '#E0D7FF', confetti: '#FF7AC8', flour: '#FFFFFF', pillow: '#F4F0FF', fish: '#7FD3FF', goldslipper: '#FFD54A',
+  slap: '#FF8FB1', punch: '#FF4B3E', slipper: '#5BC0EB', bat: '#E8B36B', pie: '#FFB3C7', water: '#7FD3FF', dizzy: '#FFE066', tickle: '#FF9F43', shock: '#FFF06B', loan: '#7BE495', salon: '#FF8FD0', tape: '#D9D9D9', spider: '#E0D7FF', confetti: '#FF7AC8', flour: '#FFFFFF', pillow: '#F4F0FF', fish: '#7FD3FF', goldslipper: '#FFD54A',
 }
 const CONFETTI = ['#FFC93C', '#FF4B3E', '#5BC0EB', '#7BE495', '#FFFFFF', '#B98CFF']
 
@@ -144,6 +147,7 @@ export class AnimationManager {
   view = { x0: 0, x1: 800 }
   private lastBeg = -1
   private lastRetort = -1
+  private lastCry = -1
   private lastRole = -1
   private lastFemale = -1
   private char: CharacterRenderer
@@ -239,6 +243,16 @@ export class AnimationManager {
     this.bubble = { text: list[i], t: 0, life: 1.7 }
   }
 
+  /** Ağlama: gözler sıkılır, gözyaşı akar, omuzlar hıçkırıkla sarsılır (ses GameEngine'den) */
+  weep() {
+    this.setExpression('cry', 2.8, 5)
+    const p = this.char.pose
+    for (let i = 0; i < 5; i++) this.schedule(0.15 + i * 0.42, () => { p.squash.set(0.94); p.headY.impulse(160) })
+    if (this.char.taped > 0) { this.bubble = { text: this.muffle(), t: 0, life: 1.4 }; return }
+    this.lastCry = pickIndexAvoiding(CRYING.length, this.lastCry)
+    this.bubble = { text: CRYING[this.lastCry], t: 0, life: 2.4 }
+  }
+
   /** Ortama özgü laf (boşta beklerken de söylenir) */
   sayLine() {
     if (this.char.taped > 0) { this.bubble = { text: this.muffle(), t: 0, life: 1.4 }; return }
@@ -299,13 +313,13 @@ export class AnimationManager {
       case 'slap': this.effects.push(this.slapSwing(target, side)); break
       case 'punch': this.effects.push(this.gloveSpring(target, side)); break
       case 'slipper': this.effects.push(this.slipperThrow(side)); break
-      case 'sponge': this.effects.push(this.spongeSwing(target, side)); break
+      case 'bat': this.effects.push(this.batSwing(target, side)); break
       case 'pie': this.effects.push(this.pieThrow(target, side)); break
       case 'water': this.effects.push(this.waterSquirt(target, side)); break
       case 'dizzy': this.effects.push(this.chickenBop(side)); break
       case 'tickle': this.effects.push(this.feather(zone === 'body' ? at : this.char.bodyToWorld({ x: rand(-60, 60), y: -150 }))); break
       case 'shock': this.effects.push(this.shockZap(side)); break
-      case 'pillow': this.effects.push(this.spongeSwing(target, side, true)); break
+      case 'pillow': this.effects.push(this.batSwing(target, side, true)); break
       case 'spider': this.effects.push(this.spiderDrop(side)); break
       case 'tape': this.effects.push(this.tapeMouth(side)); break
       case 'salon': this.effects.push(this.salonPrank(side)); break
@@ -501,8 +515,8 @@ export class AnimationManager {
     this.say(gold ? 'goldslipper' : 'slipper', gold ? 0.8 : 0.5)
   }
 
-  // Sünger sopa: yandan savrulup kafaya iner
-  private spongeSwing(target: Vec, side: 1 | -1, pillow = false): Effect {
+  // Beyzbol sopası (çizgi film, iri tahta): yandan savrulup kafaya iner. Yastık da aynı savuruşu kullanır.
+  private batSwing(target: Vec, side: 1 | -1, pillow = false): Effect {
     const len = 300
     const dir = { x: side, y: -0.35 }, m = Math.hypot(dir.x, dir.y)
     const pivot = { x: target.x + (dir.x / m) * len, y: target.y + (dir.y / m) * len }
@@ -513,7 +527,7 @@ export class AnimationManager {
       t: 0, dur: 0.62,
       update: (dt) => {
         self.t += dt
-        if (!hit && self.t >= 0.27) { hit = true; if (pillow) this.pillowImpact(target, side); else this.spongeImpact(target, side) }
+        if (!hit && self.t >= 0.27) { hit = true; if (pillow) this.pillowImpact(target, side); else this.batImpact(target, side) }
       },
       draw: (ctx) => {
         const t = self.t
@@ -525,30 +539,24 @@ export class AnimationManager {
         ctx.save(); ctx.globalAlpha = alpha
         ctx.translate(pivot.x, pivot.y); ctx.rotate(a)
         if (pillow) { drawPillow(ctx, len); ctx.restore(); return }
-        // sap
-        ctx.fillStyle = '#3B3355'; ctx.beginPath(); ctx.roundRect(-20, -13, 110, 26, 12); ctx.fill()
-        // sünger gövde
-        ctx.fillStyle = '#FFD23F'; ctx.strokeStyle = '#C9900C'; ctx.lineWidth = 5
-        ctx.beginPath(); ctx.roundRect(80, -30, len - 50, 60, 30); ctx.fill(); ctx.stroke()
-        ctx.fillStyle = 'rgba(201,144,12,0.35)'
-        for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(110 + i * 26, -8 + (i % 2) * 18, 5, 0, Math.PI * 2); ctx.fill() }
+        drawBat(ctx, len)
         ctx.restore()
       },
     }
     return self
   }
 
-  private spongeImpact(at: Vec, side: 1 | -1) {
-    this.strike(at, side, 1.1, 'sponge')
+  private batImpact(at: Vec, side: 1 | -1) {
+    this.strike(at, side, 1.15, 'bat')
     const p = this.char.pose
     p.headRot.impulse(-side * 7); p.headX.impulse(-side * 700); p.headSquash.set(0.8); p.jaw.impulse(7); p.lean.impulse(-side * 1.2)
     this.setExpression('shut', 0.6, 2)
-    this.hooks.sound('bonk')
+    this.hooks.sound('bat')
     if (Math.random() < 0.5) this.schedule(0.14, () => this.hooks.sound('yell'))
-    this.popText('sponge', at)
-    this.burst(at, 14, 'foam', ['#FFD23F', '#FFE58A', '#F5B700'], [250, 650])
-    this.shake(12)
-    this.say('sponge', 0.35)
+    this.popText('bat', at)
+    this.burst(at, 12, 'spark', ['#FFFFFF', '#FFE066', '#F5B700'], [280, 700], { gravity: 300 })
+    this.shake(13)
+    this.say('bat', 0.35)
   }
 
   // Kremalı pasta: aşağıdan kavis çizerek uçar, yüze yapışır
@@ -884,7 +892,7 @@ export class AnimationManager {
   /** Ağlama: gözlerden yaş damlaları */
   private cry(delay: number, count = 7) {
     const f = this.char.face.features
-    this.schedule(delay, () => this.setExpression('shut', 0.17 * count + 0.2, 2))
+    this.schedule(delay, () => { this.setExpression('cry', 0.17 * count + 0.6, 2); this.hooks.sound('cry') })
     for (let i = 0; i < count; i++) this.schedule(delay + i * 0.17, () => {
       for (const e of [f.leftEye, f.rightEye]) {
         const w = this.char.headToWorld(this.char.featureLocal({ x: e.x, y: e.y + 0.04 }))
@@ -1523,7 +1531,7 @@ export function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, r:
 }
 
 /** Demo / boş ekran için rastgele bir araç */
-export const randomTool = (): ToolId => pick(['slap', 'punch', 'slipper', 'sponge', 'pie', 'water', 'dizzy', 'tickle', 'shock', 'loan'] as const)
+export const randomTool = (): ToolId => pick(['slap', 'punch', 'slipper', 'bat', 'pie', 'water', 'dizzy', 'tickle', 'shock', 'loan'] as const)
 
 /** Kırık çizgili yıldırım: dış parıltı + beyaz çekirdek */
 function drawBolt(ctx: CanvasRenderingContext2D, a: Vec, b: Vec, width: number, color: string) {
@@ -1640,6 +1648,38 @@ function drawFish(ctx: CanvasRenderingContext2D) {
 }
 
 /** Yastık (sopa yerine): kabarık beyaz yastık, dikiş ve püsküller; len: sallanma kolu */
+/** Çizgi film beyzbol sopası: açık renk tahta, sapta bant, yuvarlak uç. Kökü (0,0), uzunluğu len */
+function drawBat(ctx: CanvasRenderingContext2D, len: number) {
+  const L = len + 10
+  ctx.lineJoin = 'round'
+  // gövde: sapta ince (r≈11), uca doğru kalınlaşır (r≈34)
+  ctx.beginPath()
+  ctx.moveTo(-18, -11)
+  ctx.lineTo(110, -12)
+  ctx.bezierCurveTo(170, -14, 200, -32, L - 36, -34)
+  ctx.arc(L - 36, 0, 34, -Math.PI / 2, Math.PI / 2)
+  ctx.bezierCurveTo(200, 32, 170, 14, 110, 12)
+  ctx.lineTo(-18, 11)
+  ctx.closePath()
+  const g = ctx.createLinearGradient(0, -34, 0, 34)
+  g.addColorStop(0, '#F6D7A0'); g.addColorStop(0.45, '#E2B06A'); g.addColorStop(1, '#B9823F')
+  ctx.fillStyle = g; ctx.strokeStyle = '#6B4420'; ctx.lineWidth = 5
+  ctx.fill(); ctx.stroke()
+  // tahta damarı
+  ctx.strokeStyle = 'rgba(107,68,32,0.35)'; ctx.lineWidth = 2.5
+  for (const y of [-14, 2, 16]) { ctx.beginPath(); ctx.moveTo(150, y * 0.6); ctx.quadraticCurveTo(220, y * 1.1, L - 40, y); ctx.stroke() }
+  // parlama
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 6; ctx.lineCap = 'round'
+  ctx.beginPath(); ctx.moveTo(140, -9); ctx.quadraticCurveTo(210, -22, L - 50, -24); ctx.stroke()
+  // sapta kırmızı bant ve topuz
+  ctx.fillStyle = '#D7263D'; ctx.strokeStyle = '#6B1420'; ctx.lineWidth = 3
+  ctx.beginPath(); ctx.roundRect(-8, -13, 76, 26, 8); ctx.fill(); ctx.stroke()
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2
+  for (let x = 4; x < 66; x += 12) { ctx.beginPath(); ctx.moveTo(x, -12); ctx.lineTo(x + 8, 12); ctx.stroke() }
+  ctx.fillStyle = '#B9823F'; ctx.strokeStyle = '#6B4420'; ctx.lineWidth = 4
+  ctx.beginPath(); ctx.ellipse(-22, 0, 9, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+}
+
 function drawPillow(ctx: CanvasRenderingContext2D, len: number) {
   const x0 = 70, w = len - 30, h = 110
   ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = 'rgba(27,31,59,0.55)'; ctx.lineWidth = 4

@@ -46,7 +46,7 @@ This file guides Claude Code when working in this repository.
   - `damage.ts`: permanent face damage for the round (redness, faint hand prints, bruises, forehead bump, crossed band-aids after 10/22 hits, shock soot, faint stamp ink). Painted with source-atop onto the renderer's working copies of the face textures (the FaceAsset stays clean) and re-uploaded via `FaceWarp.setTextures`, so marks follow the mesh. No blood or open wounds.
   - **No violence against women (user rule, 2026-10-18):** with `look.body === 'f'` only `soft` tools (pie, water, tickle, loan) work; the others keep their buttons but trigger `noViolence()`: "KADINA ŞİDDETE HAYIR!" banner, YUUUH, booing + whistles, no points, combo ends. After the first warning the hard tools are removed from the toolbar for the female body (App state `hardHidden`; the selected tool switches to pie). Female body uses female yells (`yellF`) and a higher giggle (`giggleF`).
   - New-feature check: `node tests/new-shots.cjs` (damage, loan scenarios, female block) with the preview server running.
-  - `records.ts`: top-3 scores on this device (localStorage), name asked on a new record. `Music.ts`: procedural polka loop (no audio files), speeds up in the last 10 s, toggle in the sound menu, stops when muted. Reaction lines: per tool, per scene role (office boss: "İş yerinde bu enerjiyi harcasan keşke!"), begging, retorts, female-specific. Challenge: results share (Web Share with image, else WhatsApp) with `?hedef=<score>`; start and results screens show the target.
+  - `records.ts`: top-3 scores on this device (localStorage), name asked on a new record. `Music.ts`: procedural trap beat in Hicaz makam (808, clap, hi-hat rolls, pluck; no audio files; replaced the polka 2026-12-10 because the user found it childish), speeds up in the last 10 s, toggle in the sound menu, stops when muted. Reaction lines: per tool, per scene role (office boss: "İş yerinde bu enerjiyi harcasan keşke!"), begging, retorts, female-specific. Challenge: results share (Web Share with image, else WhatsApp) with `?hedef=<score>`; start and results screens show the target.
   - Phone layout: in portrait the engine scales the world by height and crops up to 26% of the width (`anim.view` keeps the banner and bubbles inside); phone toolbar is 9 columns, emoji-only buttons.
   - Declined requests (keep declining): strangling/torture, tying arms, cutting a woman's hair (offered the hair-dye prank instead).
   - Kredi Çek has 5 random scenarios (burning money, bank call + interest, HACİZLİ tags, fainting, empty pockets with a moth).
@@ -58,6 +58,11 @@ This file guides Claude Code when working in this repository.
 - `src/components/`: screens.
   - Start (with demo) → PhotoUpload/CropEditor → CharacterSetup (scene picker) → GameScreen (Hud, GameControls) → ResultsScreen.
 - World coordinates are 800×1000, bottom-anchored. Extra canvas space goes to the top on phones and to the sides on wide screens, so scenes draw over a wide area.
+
+- Ambience: each scene has a seamless loop `public/sfx/amb-<scene>.mp3` (SoundManager `wantAmbience`, own toggle "Ortam sesi"), played on the setup preview and in play.
+- Crying: `cry`/`cryF` voices + tear expression (`AnimationManager.weep()`), at round end and on half of the knockouts.
+- Tool `bat` (Beyzbol Sopası, key 4) replaced the sponge stick on 2026-12-10.
+- **Rewarded ads** (`src/game/ads.ts`, `RewardedUnlocks.tsx`): watch an ad → a locked tool is open for the next round only (`progress.ts` round unlocks). `VITE_ADS_MODE=off|demo|adsense` at build time; `off` by default (live site), `demo` on the Hostinger test site (5 s fake ad), `adsense` needs `VITE_ADSENSE_CLIENT=ca-pub-…` (Google H5 Games Ads / Ad Placement API, `VITE_ADS_TEST=on` for test ads). Not live until AdSense approves the domain.
 
 ## Working rules
 

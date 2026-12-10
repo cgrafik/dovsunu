@@ -7,6 +7,7 @@ import { SCENES, drawSceneBack, drawSceneFront, sceneById } from './scenes'
 import type { ScoreManager } from './ScoreManager'
 import type { SoundId, SoundManager } from './SoundManager'
 import { isUnlocked } from './progress'
+import { adsEnabled } from './ads'
 import { toolById } from './tools'
 import { TAUNTS } from './taunts'
 import { WORLD_H, WORLD_W, type CharacterLook, type FaceAsset, type ToolId, type Vec } from './types'
@@ -88,6 +89,7 @@ export class GameEngine {
     this.resize()
     if (opts.mode !== 'demo') canvas.addEventListener('pointerdown', this.onPointerDown)
     if (opts.mode === 'play') opts.sound.wantMusic(true)
+    if (opts.mode !== 'demo') opts.sound.wantAmbience(this.char.look.scene)
   }
 
   start() {
@@ -105,9 +107,13 @@ export class GameEngine {
     this.anim.clear()
     this.char.dispose()
     if (this.opts.mode === 'play') { this.opts.sound.wantMusic(false); this.opts.sound.music.tempo = 1 }
+    if (this.opts.mode !== 'demo') this.opts.sound.wantAmbience(null)
   }
 
-  setLook(look: CharacterLook) { this.char.look = look }
+  setLook(look: CharacterLook) {
+    this.char.look = look
+    if (this.opts.mode !== 'demo' && this.running) this.opts.sound.wantAmbience(look.scene)
+  }
   setFace(face: FaceAsset) { this.char.face = face }
   setSelected(tool: ToolId) { this.selected = tool }
 
@@ -117,10 +123,16 @@ export class GameEngine {
     return clamp((ready - now) / toolById(tool).cooldown, 0, 1)
   }
 
+  /** Ağlama: gözyaşı + ağlama sesi (karakter o an bağırıyorsa susunca) */
+  private cry() {
+    this.anim.weep()
+    this.opts.sound.playVoiceWhenFree(this.voiced('cry'))
+  }
+
   /** Kadın karakterde bağırma ve kahkaha kadın sesiyle çalar */
   private voiced(id: SoundId): SoundId {
     if (this.char.look.body !== 'f') return id
-    return id === 'yell' ? 'yellF' : id === 'giggle' ? 'giggleF' : id
+    return id === 'yell' ? 'yellF' : id === 'giggle' ? 'giggleF' : id === 'cry' ? 'cryF' : id
   }
 
   /** Kadın karaktere sert araç: vuruş olmaz; "kadına şiddete hayır", seyirci yuhalar, kombo biter */
@@ -144,7 +156,7 @@ export class GameEngine {
     if (now < (this.readyAt.get(tool) ?? 0)) return false
     const def = toolById(tool)
     if (!isUnlocked(def)) {
-      this.anim.floater(`🔒 ${def.label}: toplam ${def.unlockAt!.toLocaleString('tr-TR')} puanda açılır`, { x: 400, y: 320 }, '#FFC93C')
+      this.anim.floater(adsEnabled ? `🔒 ${def.label}: ${def.unlockAt!.toLocaleString('tr-TR')} puanda ya da reklamla açılır` : `🔒 ${def.label}: toplam ${def.unlockAt!.toLocaleString('tr-TR')} puanda açılır`, { x: 400, y: 320 }, '#FFC93C')
       return false
     }
     if (this.char.look.body === 'f' && !def.soft) {
@@ -184,6 +196,8 @@ export class GameEngine {
           // ringde seyirci tezahüratı, diğer ortamlarda alkış (ikisi birden değil)
           if (this.char.look.scene === 'ring') this.opts.sound.play('cheer')
           else setTimeout(() => { if (this.running) this.opts.sound.play('applause') }, 350)
+          // her nakavtta değil (bıktırmasın): yarı yarıya ağlar
+          if (Math.random() < 0.5) setTimeout(() => { if (this.running && !this.finished) this.cry() }, 900)
         }, 260)
       }
       if (r.milestone) {
@@ -301,6 +315,8 @@ export class GameEngine {
         this.anim.showBanner(sceneById(this.char.look.scene).finish)
         this.opts.sound.play('bell')
         this.excite = 1
+        // tur bitti: karakter ağlamaya başlar
+        setTimeout(() => { if (this.running) this.cry() }, 350)
         setTimeout(() => this.opts.onFinish?.(), 1400)
       }
     }

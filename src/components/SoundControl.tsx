@@ -35,6 +35,10 @@ export function SoundControl({ sound }: { sound: SoundManager }) {
             <span>Müzik</span>
             <input type="checkbox" checked={s.music} onChange={e => { sound.unlock(); sound.setMusic(e.target.checked) }} />
           </label>
+          <label className="toggle" style={{ marginTop: 10 }}>
+            <span>Ortam sesi</span>
+            <input type="checkbox" checked={s.ambience} onChange={e => { sound.unlock(); sound.setAmbience(e.target.checked) }} />
+          </label>
         </div>
       )}
     </div>

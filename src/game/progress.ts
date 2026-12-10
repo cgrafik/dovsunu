@@ -9,7 +9,16 @@ export function totalPoints(): number {
   return memory
 }
 
-export const isUnlocked = (t: ToolDef, total = totalPoints()) => !t.unlockAt || total >= t.unlockAt
+/** Reklam izlenerek yalnızca sıradaki tur için açılan araçlar (tur bitince sıfırlanır) */
+const roundUnlocks = new Set<string>()
+export const unlockForRound = (t: ToolDef) => { roundUnlocks.add(t.id) }
+export const clearRoundUnlocks = () => { roundUnlocks.clear() }
+export const isRoundUnlocked = (t: ToolDef) => roundUnlocks.has(t.id)
+
+export const isUnlocked = (t: ToolDef, total = totalPoints()) => !t.unlockAt || total >= t.unlockAt || roundUnlocks.has(t.id)
+
+/** Puanla henüz açılmamış araçlar (reklamla tur için açılabilecekler) */
+export const lockedTools = (total = totalPoints()) => TOOLS.filter(t => t.unlockAt && total < t.unlockAt)
 
 /** Tur puanını ekle; bu turla yeni açılan araçları döner */
 export function addPoints(points: number): ToolDef[] {

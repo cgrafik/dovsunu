@@ -52,3 +52,19 @@ Yuhalamanın "buuu" korosu kayıt değil, Web Audio ile üretilir. Kadın kahkah
 | rimshot-0 | BigSoundBank #2410 "Battery joke #3" (ba-dum-tss) | CC0 |
 | drumroll-0 | BigSoundBank #2400 "Drum roll #1 S" | CC0 |
 | applause-0 | BigSoundBank #0812 "Applause about 25-50 people #1" | CC0 |
+
+## Aralık 2026 (2): sopa, ağlama, ortam sesleri
+
+| Dosya | Kaynak | Lisans |
+|---|---|---|
+| bat-0…4 | OpenGameArt "100 CC0 metal and wood SFX" (wood_hit_03/07/08/09/04), https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 |
+| cry-0…3 | BigSoundBank #2548, #2549, #2550, #2552 "5 year old child crying" (kalınlaştırıldı: 0,74× perde) | CC0 |
+| cryf-0, cryf-1 | OpenGameArt "Crying (female, low tone)" (JeanMyna_VA), https://opengameart.org/content/crying-female-low-tone-voice-over-vocal-sound-for-character | CC-BY 3.0 (isim anılmalı: JeanMyna_VA) |
+| amb-office | BigSoundBank #1733 "Slow keyboard" | CC0 |
+| amb-ring | OpenGameArt "Crowd shouting/speaking ambience", https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 |
+| amb-kitchen | BigSoundBank #0144 "Frying pan #2" + #0491 "Big broth in a pot" | CC0 |
+| amb-school | BigSoundBank #2741 "Recreation kindergarten #2" | CC0 |
+| amb-beach | BigSoundBank #0267 "Sea waves and seagulls" | CC0 |
+| amb-home | BigSoundBank #2655 "Tic tac mechanical alarm clock #2" | CC0 |
+
+Ortam sesleri dikişsiz döngü olacak şekilde (sonu başına çapraz geçişle) kesildi. Müzik kayıt değil: `src/game/Music.ts` (Hicaz makamında trap ritmi, Web Audio).

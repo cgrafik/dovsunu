@@ -16,6 +16,8 @@ export type SoundId =
   | 'rimshot' | 'drumroll' | 'applause'
   /** Su tabancasının yüze çarpması; un çuvalının "puf"u */
   | 'wethit' | 'poof'
+  /** Beyzbol sopasının tahta "tok"u; ağlama (erkek / kadın) */
+  | 'bat' | 'cry' | 'cryF'
 
 type Voice = (s: SoundManager, t: number, k: number) => number   // dönüş: sesin süresi (sn)
 
@@ -27,6 +29,7 @@ const FILES: Record<string, number> = {
   slap: 5, punch: 7, bonk: 4, splat: 7, splash: 6, wethit: 6, giggle: 4, cheer: 2, zap: 4, buzz: 2, fire: 2, stamp: 3, cash: 3,
   whoosh: 4, yell: 9, thump: 5, thud: 4, yellf: 6, whistle: 3, ring: 1, fall: 1, horn: 1,
   bell: 1, boing: 3, sneeze: 2, rimshot: 1, drumroll: 1, applause: 1,
+  bat: 5, cry: 4, cryf: 2,
 }
 interface Layer { file: string; rate?: number; gain?: number; delay?: number }
 /**
@@ -63,12 +66,18 @@ const SAMPLES: Partial<Record<SoundId, { layers: Layer[]; boom?: number; rateJit
   rimshot: { layers: [{ file: 'rimshot', gain: 0.7 }], rateJitter: 0.01 },
   drumroll: { layers: [{ file: 'drumroll', gain: 0.6 }], rateJitter: 0.01 },
   applause: { layers: [{ file: 'applause', gain: 0.5 }], rateJitter: 0.04 },
+  bat: { layers: [{ file: 'bat', gain: 1 }, { file: 'thud', rate: 0.8, gain: 0.45 }], boom: 0.16, rateJitter: 0.06 },
+  cry: { layers: [{ file: 'cry', gain: 0.8 }], rateJitter: 0.04 },
+  cryF: { layers: [{ file: 'cryf', gain: 0.8 }], rateJitter: 0.04 },
 }
 const PREF_KEY = 'saplak_ses'
 /** Karakterin ağzından çıkan sesler: aynı anda yalnızca biri */
-const VOICE_IDS: ReadonlySet<SoundId> = new Set<SoundId>(['yell', 'yellF', 'giggle', 'giggleF', 'sneeze'])
+const VOICE_IDS: ReadonlySet<SoundId> = new Set<SoundId>(['yell', 'yellF', 'giggle', 'giggleF', 'sneeze', 'cry', 'cryF'])
 
-export interface SoundSettings { muted: boolean; volume: number; music: boolean }
+export interface SoundSettings { muted: boolean; volume: number; music: boolean; ambience: boolean }
+
+/** Ortam sesi (döngü) hangi ortamda hangi dosyadan, ne kadar yüksek çalar */
+const AMBIENCE_GAIN: Record<string, number> = { office: 0.32, ring: 0.42, kitchen: 0.36, school: 0.28, beach: 0.45, home: 0.3 }
 
 export class SoundManager {
   ctx: AudioContext | null = null
@@ -89,7 +98,7 @@ export class SoundManager {
   private loading = false
 
   constructor() {
-    let s: SoundSettings = { muted: false, volume: 0.7, music: true }
+    let s: SoundSettings = { muted: false, volume: 0.7, music: true, ambience: true }
     try { const raw = localStorage.getItem(PREF_KEY); if (raw) s = { ...s, ...JSON.parse(raw) } } catch { /* gizli mod */ }
     this.settings = s
   }
@@ -101,8 +110,49 @@ export class SoundManager {
     try { localStorage.setItem(PREF_KEY, JSON.stringify(this.settings)) } catch { /* gizli mod */ }
     this.listeners.forEach(f => f())
   }
-  setMuted(muted: boolean) { this.settings = { ...this.settings, muted }; this.applyGain(); this.emit(); this.syncMusic() }
+  setMuted(muted: boolean) { this.settings = { ...this.settings, muted }; this.applyGain(); this.emit(); this.syncMusic(); this.syncAmbience() }
   setMusic(on: boolean) { this.settings = { ...this.settings, music: on }; this.emit(); this.syncMusic() }
+  setAmbience(on: boolean) { this.settings = { ...this.settings, ambience: on }; this.emit(); this.syncAmbience() }
+
+  // ── Ortam sesi: seçilen ortamın döngü kaydı (ofiste klavye, plajda dalga…), müzikten bağımsız ──
+  private ambWanted: string | null = null
+  private amb: { scene: string; src: AudioBufferSourceNode; gain: GainNode } | null = null
+  private ambBuffers = new Map<string, Promise<AudioBuffer | null>>()
+  /** Oyun ekranı bir ortamın sesini ister (null: sustur) */
+  wantAmbience(scene: string | null) { this.ambWanted = scene; this.syncAmbience() }
+  private loadAmbience(scene: string) {
+    const ctx = this.ctx!
+    if (!this.ambBuffers.has(scene)) {
+      this.ambBuffers.set(scene, fetch(`${BASE}sfx/amb-${scene}.mp3`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(scene))))
+        .then(b => ctx.decodeAudioData(b)).catch(() => null))
+    }
+    return this.ambBuffers.get(scene)!
+  }
+  private syncAmbience() {
+    const ctx = this.ctx
+    const want = ctx && this.master && ctx.state === 'running' && this.settings.ambience && !this.settings.muted ? this.ambWanted : null
+    if (this.amb && this.amb.scene === want) return
+    if (this.amb && ctx) {
+      const { src, gain } = this.amb
+      gain.gain.cancelScheduledValues(ctx.currentTime)
+      gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25)
+      src.stop(ctx.currentTime + 1.2)
+      this.amb = null
+    }
+    if (!want || !ctx) return
+    void this.loadAmbience(want).then(buf => {
+      if (!buf || this.ctx !== ctx || this.amb || this.ambWanted !== want || !this.settings.ambience || this.settings.muted) return
+      const src = ctx.createBufferSource(), gain = ctx.createGain()
+      src.buffer = buf; src.loop = true
+      // MP3'ün başındaki/sonundaki boşluğu atla: döngü dikişsiz olsun
+      src.loopStart = 0.05; src.loopEnd = Math.max(0.2, buf.duration - 0.05)
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime)
+      gain.gain.setTargetAtTime(AMBIENCE_GAIN[want] ?? 0.3, ctx.currentTime, 0.5)
+      src.connect(gain).connect(this.master!)
+      src.start(ctx.currentTime, 0.05)
+      this.amb = { scene: want, src, gain }
+    })
+  }
 
   /** Oyun ekranı müziği ister/bırakır; çalması ayarlara ve tarayıcı iznine bağlıdır */
   wantMusic(on: boolean) { this.musicWanted = on; this.syncMusic() }
@@ -134,12 +184,17 @@ export class SoundManager {
       this.applyGain()
       void this.loadSamples()
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume().then(() => this.syncMusic())
-    this.syncMusic()
+    if (this.ctx.state === 'suspended') void this.ctx.resume().then(() => { this.syncMusic(); this.syncAmbience() })
+    this.syncMusic(); this.syncAmbience()
   }
+
+  /** Reklam boyunca oyunun tüm sesi durur (müzik, ortam, efekt), bitince kaldığı yerden devam eder */
+  pauseForAd() { if (this.ctx?.state === 'running') void this.ctx.suspend() }
+  resumeAfterAd() { if (this.ctx?.state === 'suspended') void this.ctx.resume() }
 
   /** Belleği bırak (uygulama kapanırken) */
   dispose() {
+    this.amb = null; this.ambBuffers.clear()
     void this.ctx?.close()
     this.ctx = null; this.master = null; this.noise = null
   }
@@ -183,6 +238,13 @@ export class SoundManager {
     // alçak "güm": vuruşa ağırlık verir (telefon hoparlöründe de duyulsun diye 90 Hz civarı)
     if (sp.boom) this.tone('sine', 110, 42, t, sp.boom, 0.75 * k)
     return dur
+  }
+
+  /** Karakterin ağzından çıkan bir sesi, o an konuşuyorsa susunca çal (ör. nakavttan sonra ağlama) */
+  playVoiceWhenFree(id: SoundId, intensity = 1, maxWait = 1500) {
+    const wait = Math.max(0, this.voiceUntil - performance.now())
+    if (wait > maxWait) return
+    setTimeout(() => this.play(id, intensity), wait + 60)
   }
 
   play(id: SoundId, intensity = 1) {
@@ -450,6 +512,9 @@ const VOICES: Record<SoundId, Voice[]> = {
   giggleF: [(s, t) => { for (let i = 0; i < 5; i++) { const st = t + i * 0.1; s.tone('sawtooth', 620 - i * 20, 560 - i * 20, st, 0.07, 1, { dest: s.formant(st, 0.08, 950, 1600, 0.3) }) } return 0.6 }],
   // Kalabalık yuhalaması: alçak "buuu" koro (u sesi), perdesi yavaşça düşer
   wethit: [(s, t) => { s.noiseBurst(t, 0.25, 0.3, 'bandpass', 1800, 600, 1.2); return 0.3 }],
+  bat: [(s, t) => { s.tone('triangle', 520, 300, t, 0.09, 0.5); s.noiseBurst(t, 0.06, 0.4, 'bandpass', 1400, 900, 2); s.tone('sine', 150, 70, t, 0.14, 0.5); return 0.16 }],
+  cry: [(s, t) => { for (let i = 0; i < 3; i++) s.tone('sawtooth', 330, 250, t + i * 0.45, 0.4, 0.07, { vibrato: [7, 14] }); return 1.4 }],
+  cryF: [(s, t) => { for (let i = 0; i < 3; i++) s.tone('sawtooth', 520, 400, t + i * 0.42, 0.38, 0.06, { vibrato: [7, 18] }); return 1.3 }],
   poof: [(s, t) => { s.noiseBurst(t, 0.45, 0.35, 'lowpass', 900, 200, 0.7); s.tone('sine', 140, 60, t, 0.2, 0.35); return 0.5 }],
   rimshot: [(s, t) => { s.noiseBurst(t, 0.08, 0.5, 'bandpass', 220, 180, 2); s.noiseBurst(t + 0.18, 0.08, 0.5, 'bandpass', 260, 200, 2); s.noiseBurst(t + 0.38, 0.5, 0.35, 'highpass', 6000, 7000, 0.7); return 0.9 }],
   drumroll: [(s, t) => { for (let i = 0; i < 24; i++) s.noiseBurst(t + i * 0.07, 0.05, 0.18 + i * 0.008, 'bandpass', 900, 700, 1.5); return 1.8 }],

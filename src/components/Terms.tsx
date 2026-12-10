@@ -42,11 +42,18 @@ export function Terms({ onClose }: { onClose: () => void }) {
           <li>Fotoğraf reklam, profil çıkarma ya da başka hiçbir amaçla kullanılmaz.</li>
         </ul>
 
-        <h3>5. Değişiklikler ve iletişim</h3>
+        <h3>5. Reklamlar</h3>
+        <ul>
+          <li>Oyun ücretsizdir. Kilitli bir aracı beklemeden açmak istersen, isteğe bağlı olarak kısa bir reklam izleyebilirsin. Reklam izlemek zorunlu değildir.</li>
+          <li>Reklamlar Google gibi üçüncü taraf reklam ağları tarafından gösterilir. Bu ağlar reklam göstermek ve ölçmek için çerez ve benzeri teknolojiler kullanabilir; bu verilerin işlenmesinden ilgili reklam ağı sorumludur.</li>
+          <li>Yüklediğin fotoğraf reklam ağlarıyla <b>paylaşılmaz.</b></li>
+        </ul>
+
+        <h3>6. Değişiklikler ve iletişim</h3>
         <p>Bu koşullar gerektiğinde güncellenebilir; güncel metin her zaman bu sayfadadır. Oyunu kullanarak bu koşulları kabul etmiş sayılırsın. Hukuka aykırı bir kullanım fark edersen bize bildir: <a href="mailto:satis@menuhoop.com">satis@menuhoop.com</a></p>
 
-        <h3>6. Ses kaynakları</h3>
-        <p className="small-print" style={{ color: '#3a3f66' }}>Ses efektleri: Kenney ve BigSoundBank (CC0); erkek acı sesleri: Michel Baradari, OpenGameArt (CC-BY 3.0); kadın sesleri: OpenGameArt (CC0). Ayrıntılar: <a href="sfx/KAYNAKLAR.md" target="_blank" rel="noreferrer">KAYNAKLAR.md</a></p>
+        <h3>7. Ses kaynakları</h3>
+        <p className="small-print" style={{ color: '#3a3f66' }}>Ses efektleri: Kenney ve BigSoundBank (CC0); erkek acı sesleri: Michel Baradari, OpenGameArt (CC-BY 3.0); kadın sesleri: OpenGameArt (CC0); kadın ağlaması: JeanMyna_VA, OpenGameArt (CC-BY 3.0); ortam sesleri: BigSoundBank ve OpenGameArt (CC0). Ayrıntılar: <a href="sfx/KAYNAKLAR.md" target="_blank" rel="noreferrer">KAYNAKLAR.md</a></p>
 
         <div className="row" style={{ justifyContent: 'flex-end' }}>
           <button ref={closeBtn} className="btn" onClick={onClose}>Anladım</button>

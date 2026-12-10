@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { MEDALS, loadRecords, rankFor, saveRecord, type RecordEntry } from '../game/records'
 import type { ScoreSnapshot } from '../game/ScoreManager'
 import { nextUnlock, totalPoints } from '../game/progress'
+import type { SoundManager } from '../game/SoundManager'
 import { TOOLS, type ToolDef } from '../game/tools'
+import { RewardedUnlocks } from './RewardedUnlocks'
 
 const TITLES: readonly [number, string][] = [
   [0, 'Isınma Turu'], [150, 'Çırak Şaplakçı'], [400, 'Terlik Ustası'], [800, 'Pasta Pilotu'], [1400, 'Nakavt Kralı'], [2200, 'Efsane Şaplakçı'],
@@ -18,6 +20,7 @@ interface Props {
   unlocked: ToolDef[]
   /** Arkadaşın meydan okuma skoru (yoksa 0) */
   target: number
+  sound: SoundManager
   onReplay: () => void
   onNewPhoto: () => void
   onMenu: () => void
@@ -61,7 +64,7 @@ function Records({ stats, defaultName }: { stats: ScoreSnapshot; defaultName: st
   )
 }
 
-export function ResultsScreen({ image, stats, defaultName, unlocked, target, onReplay, onNewPhoto, onMenu }: Props) {
+export function ResultsScreen({ image, stats, defaultName, unlocked, target, sound, onReplay, onNewPhoto, onMenu }: Props) {
   const [shareNote, setShareNote] = useState('')
   /** Arkadaşa meydan oku: telefonda paylaşma menüsü (görüntüyle), yoksa WhatsApp */
   const challenge = async () => {
@@ -127,6 +130,7 @@ export function ResultsScreen({ image, stats, defaultName, unlocked, target, onR
             </>
           ) : <div className="muted small">Tüm araçlar açık! 🏆</div>}
         </div>
+        <RewardedUnlocks sound={sound} />
         <Records stats={stats} defaultName={defaultName} />
         <div className="panel" style={{ textAlign: 'left' }}>
           <h3>Kullanılan etkileşimler</h3>

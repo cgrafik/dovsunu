@@ -37,7 +37,7 @@ export interface FaceAsset {
   oval?: FaceAsset
 }
 
-export type ToolId = 'slap' | 'punch' | 'slipper' | 'sponge' | 'pie' | 'water' | 'dizzy' | 'tickle' | 'shock' | 'loan' | 'pillow' | 'fish' | 'goldslipper' | 'spider' | 'confetti' | 'flour' | 'tape' | 'salon'
+export type ToolId = 'slap' | 'punch' | 'slipper' | 'bat' | 'pie' | 'water' | 'dizzy' | 'tickle' | 'shock' | 'loan' | 'pillow' | 'fish' | 'goldslipper' | 'spider' | 'confetti' | 'flour' | 'tape' | 'salon'
 
 export type SceneId = 'office' | 'ring' | 'kitchen' | 'school' | 'beach' | 'home'
 
@@ -56,4 +56,4 @@ export interface CharacterLook {
 }
 
 /** Karakterin o anki ifadesi (yüzün üstüne çizilen çizgi film katmanları) */
-export type Expression = 'none' | 'shut' | 'dizzy' | 'laugh' | 'googly' | 'tongue' | 'shock' | 'happy'
+export type Expression = 'none' | 'cry' | 'shut' | 'dizzy' | 'laugh' | 'googly' | 'tongue' | 'shock' | 'happy'

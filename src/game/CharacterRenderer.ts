@@ -22,6 +22,7 @@ const REAL_BODY_W = 540
 const EXPRESSION_SHAPES: Record<Expression, Partial<FaceShape>> = {
   none: {},
   shut: { blinkL: 1, blinkR: 1, frown: 1, smile: -0.4 },
+  cry: { blinkL: 0.9, blinkR: 0.9, frown: 1, smile: -0.9, brow: 0.5 },
   laugh: { smile: 1, blinkL: 0.6, blinkR: 0.6, brow: 0.3 },
   happy: { smile: 0.8, blinkL: 0.35, blinkR: 0.35 },
   shock: { brow: 1, blinkL: -0.45, blinkR: -0.45, pucker: 0.7 },
@@ -560,6 +561,34 @@ export class CharacterRenderer {
     ctx.restore()
   }
 
+  /** Gözyaşı: iki gözün altından yanağa akan dalgalı mavi şerit + düşen damlalar */
+  private drawTears(ctx: CanvasRenderingContext2D, eyes: Vec[], eyeR: number) {
+    const len = FACE_H * 0.42
+    ctx.save()
+    for (const [i, e] of eyes.entries()) {
+      const s = i ? 1 : -1, x0 = e.x + s * eyeR * 0.35, y0 = e.y + eyeR * 0.5
+      ctx.strokeStyle = 'rgba(120,200,255,0.85)'; ctx.lineWidth = 11; ctx.lineCap = 'round'
+      ctx.beginPath(); ctx.moveTo(x0, y0)
+      for (let k = 1; k <= 12; k++) {
+        const u = k / 12
+        ctx.lineTo(x0 + s * u * 14 + Math.sin(this.t * 9 + u * 7 + i) * 4, y0 + u * len)
+      }
+      ctx.stroke()
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 3
+      ctx.beginPath(); ctx.moveTo(x0 - 2, y0 + 6); ctx.lineTo(x0 + s * 4 - 2, y0 + len * 0.4); ctx.stroke()
+      // akıp düşen damlalar
+      for (let d = 0; d < 3; d++) {
+        const u = (this.t * 1.6 + d / 3 + i * 0.17) % 1
+        const x = x0 + s * (14 + u * 30), y = y0 + len + u * 90
+        ctx.globalAlpha = 1 - u
+        ctx.fillStyle = '#7CC8FF'
+        ctx.beginPath(); ctx.moveTo(x, y - 14); ctx.quadraticCurveTo(x + 9, y, x, y + 8); ctx.quadraticCurveTo(x - 9, y, x, y - 14); ctx.fill()
+        ctx.globalAlpha = 1
+      }
+    }
+    ctx.restore()
+  }
+
   /** İfadeler: gerçek gözlerin üstüne çizgi film katmanı */
   private drawExpression(ctx: CanvasRenderingContext2D) {
     const f = this.face.features
@@ -570,8 +599,16 @@ export class CharacterRenderer {
     const ink = '#1d1714'
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'
     const ex = this.expression
-    // gerçekçi yüzde gözler, kaşlar ve ağız ağın kendisiyle oynar; üstüne yalnızca dil çizilir
+    // gerçekçi yüzde gözler, kaşlar ve ağız ağın kendisiyle oynar; üstüne yalnızca dil ve gözyaşı çizilir
     const warped = !!this.warp?.ok
+    if (ex === 'cry') {
+      if (!warped) for (const e of eyes) {
+        // sıkılmış, aşağı kıvrık gözler
+        lid(e); ctx.strokeStyle = ink; ctx.lineWidth = 7
+        ctx.beginPath(); ctx.arc(e.x, e.y - eyeR * 0.45, eyeR * 0.85, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke()
+      }
+      this.drawTears(ctx, eyes, eyeR)
+    }
     if (warped && ex !== 'tongue') return
 
     // kendiliğinden göz kırpma (yalnızca gözler gerçekten bulunduysa ve başka ifade yokken)

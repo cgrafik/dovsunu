@@ -4,7 +4,7 @@
 import { seeded } from './math'
 import type { FaceFeatures, Vec } from './types'
 
-export type DamageKind = 'slap' | 'punch' | 'slipper' | 'sponge' | 'pie' | 'water' | 'bonk' | 'shock' | 'stamp' | 'tape'
+export type DamageKind = 'slap' | 'punch' | 'slipper' | 'bat' | 'pie' | 'water' | 'bonk' | 'shock' | 'stamp' | 'tape'
 
 interface Mark { x: number; y: number; hits: number; hard: number; seed: number }
 interface Hand { x: number; y: number; rot: number; flip: number }
@@ -46,7 +46,7 @@ export class FaceDamage {
       case 'slap': at = cheekPt; this.hands.push({ x: cheekPt.x + r(0.2), y: cheekPt.y + r(0.2), rot: side * (0.15 + Math.random() * 0.3), flip: side }); if (this.hands.length > 3) this.hands.shift(); break
       case 'slipper': at = cheekPt; break
       case 'punch': at = { x: cheek.x + side * s * 0.05, y: cheek.y + s * 0.12 }; hard = 1; break
-      case 'sponge': case 'bonk': at = brow; hard = 1; break
+      case 'bat': case 'bonk': at = brow; hard = 1; break
       case 'shock': for (let i = 0; i < 3; i++) this.soot.push({ x: brow.x + r(1.6), y: brow.y + s * 0.6 + r(1.2), r: s * (0.18 + Math.random() * 0.2) }); if (this.soot.length > 12) this.soot.splice(0, 3); break
       case 'tape': at = { x: this.mouth.x, y: this.mouth.y + s * 0.05 }; break
       case 'stamp': this.stamps.push({ x: brow.x + r(0.2), y: brow.y + s * 0.05, rot: (Math.random() - 0.6) * 0.4 }); if (this.stamps.length > 2) this.stamps.shift(); break
